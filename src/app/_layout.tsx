@@ -2,11 +2,12 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import "../../global.css";
-import { AuthProvider, useAuth } from '@/Features/Auth/AuthProvider';
+import { AuthProvider, useAuth } from '@/Features/Auth/Presentation/modals/AuthProvider';
 import { WorkoutProvider } from '@/Features/Workouts/Presentation/models/WorkoutProvider';
 import NutritionProvider from '@/Features/Nutration/Presentation/models/NutritionProvider';
 import HydrationProvider from '@/Features/WaterTracker/Presentation/models/HydrationProvider';
 import {useEffect} from "react";
+import {Colors} from "../../styles/Colors";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,7 +28,7 @@ function RootNavigator() {
                     <StatusBar style="dark" />
                     <Stack screenOptions={{ headerShown: false,
                         contentStyle: {
-                            backgroundColor: "#18152b",
+                            backgroundColor: Colors.dark.background,
                         },
                     }}>
                         <Stack.Protected guard={!!session}>

@@ -38,7 +38,7 @@ export default function TabLayout() {
             <Label>Nutrition</Label>
         </NativeTabs.Trigger>
 
-        <NativeTabs.Trigger name="waterReminder">
+        <NativeTabs.Trigger name="hydration">
             <Icon
                 sf={{ default: 'drop', selected: 'drop.fill' }}
                 md={{ default: 'water_drop', selected: 'water_drop' }}
