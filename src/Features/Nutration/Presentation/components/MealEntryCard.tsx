@@ -3,7 +3,8 @@ import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntr
 import {Macros} from "@/Features/Nutration/Presentation/models/useNutrition";
 import { Card } from "@/components/Card";
 import {AccentButton} from "@/components/AccentButton";
-import theme from "@/styles/Colors";
+import {Colors} from "@/styles/Colors";
+import {useColorScheme} from "react-native";
 
 type props = {
     addMeal: (meal: Macros) => void,
@@ -14,6 +15,8 @@ export default function MealEntryCard({addMeal}:props){
     const [proteins, setProteins] = useState("");
     const [carbs, setCarbs] = useState("");
     const [fats, setFats] = useState("");
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
 
     const saveMeal = () => {
         addMeal({calories: Number(calories), proteins: Number(proteins), carbs: Number(carbs), fats: Number(fats)});
@@ -26,12 +29,12 @@ export default function MealEntryCard({addMeal}:props){
     const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "";
 
     return(
-        <Card>
+        <Card Width="short">
             <MealEntryItem
                 Title={"Calories"}
                 value={calories}
                 onChangeText={setCalories}
-                color={theme.dark.primary}
+                color={theme.primary}
                 icon={"flame"}
             />
             <MealEntryItem
