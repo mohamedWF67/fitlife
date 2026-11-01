@@ -10,7 +10,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 export default function SleepScreen() {
     const {bars, timeLabels, avgHours, avgMinutes, dateRange} = useSleep();
 
-    return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
+    return <View className="flex-1 pl-4 pr-4 bg-background">
         <GlobalGradientBackground/>
         <SafeAreaView className="flex-1">
             <SleepChart bars={bars} timeLabels={timeLabels} avgHours={avgHours} avgMinutes={avgMinutes} dateRange={dateRange}/>

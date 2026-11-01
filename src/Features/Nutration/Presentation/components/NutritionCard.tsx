@@ -1,5 +1,5 @@
-import {View} from "react-native";
 import AnimatedProgressBar from "@/Features/Nutration/Presentation/components/AnimatedProgressBar";
+import {Card} from "@/components/Card";
 
 type props = {
     totals: {calories: number, proteins: number, carbs: number, fats: number},
@@ -9,7 +9,7 @@ type props = {
 
 export default function NutritionCard({totals, goals, progress}:props) {
     return(
-        <View className={"flex p-5 mb-3 gap-2 rounded-3xl bg-[#26263b]"}>
+        <Card>
             <AnimatedProgressBar
                 Label={"Proteins"}
                 value={progress.proteins}
@@ -31,6 +31,6 @@ export default function NutritionCard({totals, goals, progress}:props) {
                 target={goals.fats}
                 icon={"fast-food"}
                 color={"#9b3b4f"}/>
-        </View>
+        </Card>
     )
 }

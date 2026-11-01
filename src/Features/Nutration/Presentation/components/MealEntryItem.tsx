@@ -1,20 +1,26 @@
-import {View, Text, TextInput} from "react-native";
+import {View, TextInput} from "react-native";
+import {Ionicons, type IoniconsIconName} from "@react-native-vector-icons/ionicons";
 
 type props = {
     Title: string,
     value: string,
     onChangeText: (text: string) => void,
+    color?: string
+    icon?: IoniconsIconName
 }
 
-export default function MealEntryItem({Title, value, onChangeText}:props){
+export default function MealEntryItem({Title, value, onChangeText,color = "#ff0000", icon = "fast-food"}:props){
     const placeholder = `Enter ${Title} Intake `;
     return(
-        <View className={"flex"}>
-            <Text className={"text-white pl-2 text-lg font-bold"}>{Title}</Text>
+        <View className={"flex-row items-center"}>
+            <View className={`w-14 rounded-2xl h-14 flex items-center justify-center mr-2`} style={{backgroundColor: color}}>
+                <Ionicons name={icon} size={24} color={"white"}/>
+            </View>
                 <TextInput
-                    className={"w-full rounded-2xl border border-gray-600 p-4 text-gray-200 font-semibold items-center"}
+                    className={" flex-1 rounded-2xl border-2 border-border p-4 text-muted font-semibold items-center"}
                     placeholder={placeholder}
                     keyboardType="number-pad"
+                    inputMode={"numeric"}
                     value={value}
                     onChangeText={onChangeText}
                 />

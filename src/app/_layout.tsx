@@ -7,12 +7,15 @@ import { WorkoutProvider } from '@/Features/Workouts/Presentation/models/Workout
 import NutritionProvider from '@/Features/Nutration/Presentation/models/NutritionProvider';
 import HydrationProvider from '@/Features/WaterTracker/Presentation/models/HydrationProvider';
 import {useEffect} from "react";
-import {Colors} from "../../styles/Colors";
+import {Colors} from "@/styles/Colors";
+import {useColorScheme} from "react-native";
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
     const { session, isLoading } = useAuth();
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
 
     useEffect(() => {
         if (!isLoading) SplashScreen.hideAsync().catch(() => {});
@@ -28,7 +31,7 @@ function RootNavigator() {
                     <StatusBar style="dark" />
                     <Stack screenOptions={{ headerShown: false,
                         contentStyle: {
-                            backgroundColor: Colors.dark.background,
+                            backgroundColor: theme.background,
                         },
                     }}>
                         <Stack.Protected guard={!!session}>

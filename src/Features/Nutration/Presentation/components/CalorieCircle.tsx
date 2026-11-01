@@ -1,9 +1,11 @@
-import {View, Text, Pressable} from "react-native";
+import {View, Text, Pressable, useColorScheme} from "react-native";
 import {router} from "expo-router";
 import {useEffect, useState} from "react";
 import Svg, {Circle} from "react-native-svg";
 import Animated, {Easing, useAnimatedProps, useSharedValue, withTiming} from "react-native-reanimated";
 import {Ionicons} from "@react-native-vector-icons/ionicons";
+import {Card} from "@/components/Card";
+import {Colors} from "@/styles/Colors";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const ringWidth = 24;
@@ -15,6 +17,8 @@ type props = {
 }
 
 export default function CalorieCircle({totals, goals, progress}:props) {
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
     const [size, setSize] = useState(0);
     const radius = (size - ringWidth) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -33,8 +37,8 @@ export default function CalorieCircle({totals, goals, progress}:props) {
     const remainingCalories = Math.max(goals.calories - totals.calories,0);
 
     return(
-        <View className={"flex-1 p-5 gap-2 rounded-3xl bg-[#26263b]"}>
-            <Text className={"text-gray-500 text-4xl font-bold text-center"}>Calories</Text>
+        <Card variant="secondary">
+            <Text className={"text-muted text-4xl font-bold text-center"}>Calories</Text>
             <View className="flex-1">
                 <View
                     className={"flex-1 mb-4 justify-center items-center"}
@@ -49,7 +53,7 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                                     cx={size / 2}
                                     cy={size / 2}
                                     r={radius}
-                                    stroke={"#303046"}
+                                    stroke={theme.border}
                                     strokeWidth={ringWidth}
                                     fill={"none"}/>
                                 <AnimatedCircle
@@ -69,23 +73,23 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                     {!isGoalReached ?
                         <>
                             <Text
-                                className={"text-white text-6xl font-bold text-center"}
+                                className={"text-text-primary text-6xl font-bold text-center"}
                                 style={{marginBottom: -10}}
                             >
                                 {remainingCalories}
                                 <Text
-                                    className={"text-gray-300 text-xs font-bold text-center pl-1"}
+                                    className={"text-muted text-xs font-bold text-center pl-1"}
                                 >
                                     left
                                 </Text>
                             </Text>
                         </>
                         :
-                        <Text className={"text-white text-3xl font-bold text-center"}>
+                        <Text className={"text-text-primary text-3xl font-bold text-center"}>
                             Goal Reached
                         </Text>
                     }
-                    <Text className={"text-gray-500 text-2xl font-bold text-center"}>
+                    <Text className={"text-muted text-2xl font-bold text-center"}>
                         {totals.calories} / {goals.calories}
                     </Text>
                 </View>
@@ -94,7 +98,7 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                         onPress={() => router.push("/(tabs)/nutrition/MealEntry")}
                         className="rounded-2xl p-4"
                     >
-                        <Text className={"text-white text-2xl font-bold text-center"}>
+                        <Text className={"text-text-primary text-2xl font-bold text-center"}>
                             Add Meal
                         </Text>
                     </Pressable>
@@ -102,12 +106,12 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                         onPress={() => router.push("/(tabs)/nutrition/MealLog")}
                         className="rounded-2xl p-4"
                     >
-                        <Text className={"text-white text-2xl font-bold text-center"}>
+                        <Text className={"text-text-primary text-2xl font-bold text-center"}>
                             Meal Log
                         </Text>
                     </Pressable>
                 </View>
             </View>
-        </View>
+        </Card>
     )
 }

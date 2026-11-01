@@ -15,7 +15,7 @@ export default function HydrationScreen() {
     const {entries,cups,goal,total, progress, addWater, removeWater,removeLastWater, resetHydration} = useHydration();
     const isEntriesEmpty = entries.length === 0;
 
-    return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
+    return <View className="flex-1 pl-4 pr-4 bg-background">
         <GlobalGradientBackground/>
         <Reanimated.View className={"absolute left-0 right-0 rounded-tl-3xl rounded-tr-3xl bottom-0 bg-blue-400"}
                          style={{height: `${progress * 100}%`,transitionProperty: 'height',

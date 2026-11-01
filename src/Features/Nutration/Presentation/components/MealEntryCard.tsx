@@ -1,7 +1,9 @@
-import {View, Text, Pressable} from "react-native";
 import {useState} from "react";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
 import {Macros} from "@/Features/Nutration/Presentation/models/useNutrition";
+import { Card } from "@/components/Card";
+import {AccentButton} from "@/components/AccentButton";
+import theme from "@/styles/Colors";
 
 type props = {
     addMeal: (meal: Macros) => void,
@@ -24,41 +26,41 @@ export default function MealEntryCard({addMeal}:props){
     const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "";
 
     return(
-        <View className={"flex p-5 mb-3 gap-2 rounded-3xl bg-[#26263b]"}>
+        <Card>
             <MealEntryItem
                 Title={"Calories"}
                 value={calories}
                 onChangeText={setCalories}
+                color={theme.dark.primary}
+                icon={"flame"}
             />
             <MealEntryItem
                 Title={"Proteins"}
                 value={proteins}
                 onChangeText={setProteins}
+                color={"#b56e26"}
+                icon={"fish"}
             />
             <MealEntryItem
                 Title={"Carbs"}
                 value={carbs}
                 onChangeText={setCarbs}
+                color={"#50b1a2"}
+                icon={"leaf"}
             />
             <MealEntryItem
                 Title={"Fats"}
                 value={fats}
                 onChangeText={setFats}
+                color={"#9b3b4f"}
+                icon={"fast-food"}
             />
-            <Pressable
+            <AccentButton
                 onPress={saveMeal}
                 disabled={isDisabled}
-                aria-label={"Save"}
-                className={`rounded-2xl p-4
-                 ${isDisabled ? "bg-[#303049]" : "bg-[#5438be]"}`}
-            >
-                <Text
-                    className={`font-bold text-xl text-center
-                     ${isDisabled ? "text-gray-500" : "text-white"}`}
-                >
-                    Add Meal
-                </Text>
-            </Pressable>
-        </View>
+                aria-label={"Add Meal"}
+                label={"Add Meal"}
+            />
+        </Card>
     );
 }
