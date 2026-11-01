@@ -12,3 +12,9 @@ jobs:
     environment: production
     params:
       channel: production
+  deploy_web:
+    name: Deploy Web Hosting
+    type: deploy
+    environment: production
+    params:
+      prod: true
