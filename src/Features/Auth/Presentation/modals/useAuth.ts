@@ -10,6 +10,9 @@ export const useAuth = () => {
     const [loading, setLoading] = useState(false);
     const signIn = async ({email, password}: props) => {
         setLoading(true);
+
+        if (!isValidEmail(email)) return
+
         const {error} = await supabase.auth.signInWithPassword({email, password});
         if (error)
             handleError(error);
@@ -18,12 +21,24 @@ export const useAuth = () => {
 
     const signUp = async ({email, password}: props) => {
         setLoading(true);
+
+        if (!isValidEmail(email)) return
+
         const {error} = await supabase.auth.signUp({email, password});
         if (error)
             handleError(error);
         else
             Alert.alert('Check your inbox to confirm your email');
         setLoading(false);
+    };
+
+    const isValidEmail = (email: string): boolean => {
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+        if (!isValid) {
+            handleError(new Error('Invalid email address'));
+            setLoading(false);
+        }
+        return isValid;
     };
 
     const handleError = (error: Error) => {
