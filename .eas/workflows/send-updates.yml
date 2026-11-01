@@ -1,0 +1,14 @@
+name: Send EAS Updates
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  update:
+    name: Publish Update
+    type: update
+    environment: production
+    params:
+      channel: production
