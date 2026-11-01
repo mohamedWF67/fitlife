@@ -1,0 +1,1 @@
+export {default} from "@/Features/Auth/Presentation/screens/SignUpScreen";

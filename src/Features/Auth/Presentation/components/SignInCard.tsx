@@ -55,9 +55,15 @@ export function SignInCard({signIn, loading}: props) {
                 disabled={loading}
                 icon={"log-in"}
                 loading={loading}/>
-            <Text className={"text-muted mt-2 text-xs text-center"}>
+
+            <Text className={"text-muted text-xs text-center"}>
                 Not registered?
-                <Link className={"text-primary"} href={"/(auth)/sign-in"}> Sign up</Link>
+                <Link href={"/(auth)/sign-up"}>
+                    <Text className={"text-primary"}>
+                        {" "}
+                        Sign Up
+                    </Text>
+                </Link>
             </Text>
         </Card>
     );
