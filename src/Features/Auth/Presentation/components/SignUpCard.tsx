@@ -43,7 +43,7 @@ export function SignUpCard({signUp, loading}: props) {
     };
 
     return (
-        <Card>
+        <Card Width={"short"}>
             <Text className={"text-3xl p-4 font-bold text-text-primary text-center"}>
                 Welcome to Fit Life
             </Text>

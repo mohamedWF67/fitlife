@@ -90,7 +90,7 @@ export default function HydrationProgress({total,cups, goal, progress, addWater,
                 <Animated.View
                     className={"bg-blue-400 h-full rounded-2xl absolute"}
                     style={{width: `${progress * 100}%`,transitionProperty: 'width', transitionDuration: 400, transitionTimingFunction: 'ease-in-out'}} />
-                <Text className={"text-text-primary font-semibold pl-2"}>
+                <Text className={"text-text-secondary font-semibold pl-2"}>
                     {isGoalReached ? Math.round(progress * 100) + "% of daily goal" : "Goal reached"}
                 </Text>
             </View>

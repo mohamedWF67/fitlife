@@ -16,7 +16,7 @@ export default function AnimatedProgressBar({Label, value, current, target,color
         <View>
             <View className={"flex-row items-center p-1"}>
                 <Ionicons name={icon} size={26} color={color} />
-                <Text className={"text-muted font-bold text-lg ml-1"}>
+                <Text className={"text-text-secondary font-bold text-lg ml-1"}>
                     {Label}
                 </Text>
             </View>
@@ -32,8 +32,8 @@ export default function AnimatedProgressBar({Label, value, current, target,color
                         transitionTimingFunction: 'ease-in-out'
                     }}
                 />
-                <Text className={"font-semibold text-muted text-lg pl-2"}>{current}</Text>
-                <Text className={"font-semibold text-text-primary text-lg pr-2"}>{target}</Text>
+                <Text className={"font-semibold text-text-secondary text-lg pl-2"}>{current}</Text>
+                <Text className={"font-semibold text-text-secondary text-lg pr-2"}>{target}</Text>
             </View>
         </View>
     );

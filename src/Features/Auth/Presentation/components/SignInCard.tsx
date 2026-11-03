@@ -16,7 +16,7 @@ export function SignInCard({signIn, loading}: props) {
     const [showPassword, setShowPassword] = useState(false);
 
     return (
-        <Card>
+        <Card Width={"short"}>
             <Text className={"text-3xl p-4 font-bold text-text-primary text-center"}>
                 Welcome back!
             </Text>

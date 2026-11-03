@@ -1,18 +1,19 @@
 import { Icon, Label } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import {Colors} from "@/styles/Colors";
 
 export default function TabLayout() {
   return (
     <NativeTabs
         minimizeBehavior="automatic"
-        tintColor="#5864f5"
+        tintColor={Colors.light.primary}
         iconColor={{
             default: "#808080",
-            selected: "#382461",
+            selected: Colors.light.primary,
         }}
         labelStyle={{
             default: { color: "#808080" },
-            selected: { color: "#382461" },
+            selected: { color: Colors.light.primary },
         }}>
         <NativeTabs.Trigger name="index">
             <Icon
