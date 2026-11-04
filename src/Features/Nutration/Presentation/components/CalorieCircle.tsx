@@ -69,7 +69,7 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                             </Svg>
                         </View>
                     )}
-                    <Ionicons name={(isGoalReached ? "flame": "flame-outline")} size={46} className={"mb-2 absolute top-1/5"} color={"#5438be"} />
+                    <Ionicons name={(isGoalReached ? "flame": "flame-outline")} size={46} className={"mb-2 absolute top-1/5"} color={theme.primary} />
                     {!isGoalReached ?
                         <>
                             <Text
@@ -85,7 +85,7 @@ export default function CalorieCircle({totals, goals, progress}:props) {
                             </Text>
                         </>
                         :
-                        <Text className={"text-text-primary text-3xl font-bold text-center"}>
+                        <Text className={"text-text-primary text-4xl font-bold text-center"}>
                             Goal Reached
                         </Text>
                     }

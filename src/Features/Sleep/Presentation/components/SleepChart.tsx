@@ -1,5 +1,5 @@
+import { Card } from "@/components/Card";
 import {Text, View} from "react-native";
-import Animated, {FadeIn} from "react-native-reanimated";
 
 type props = {
     bars: {id: string, day: string, top: number, height: number}[],
@@ -11,7 +11,7 @@ type props = {
 
 export default function SleepChart({bars, timeLabels, avgHours, avgMinutes, dateRange}: props) {
     return(
-        <Animated.View entering={FadeIn.duration(500)} className="p-5 gap-2 rounded-3xl bg-[#26263b]">
+        <Card>
             <View>
                 <Text className="text-gray-500 font-bold">AVG. TIME ASLEEP</Text>
                 <Text className="text-white text-4xl font-extrabold">
@@ -44,6 +44,6 @@ export default function SleepChart({bars, timeLabels, avgHours, avgMinutes, date
                     <Text key={bar.id} className="flex-1 text-center text-xs text-gray-500">{bar.day}</Text>
                 ))}
             </View>
-        </Animated.View>
+        </Card>
     )
 }

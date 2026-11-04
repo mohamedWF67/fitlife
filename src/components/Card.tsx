@@ -4,6 +4,7 @@ import React from "react";
 
 type props = {
     children: React.ReactNode;
+    className?: string;
 } & VariantProps<typeof buttonVariants>;
 
 const buttonVariants = cva(
@@ -18,18 +19,25 @@ const buttonVariants = cva(
             Width: {
                 default: "w-full",
                 short: "w-full max-w-120",
-            }
+                long: "w-full max-w-160",
+            },
+            itemsPosition: {
+                column: "flex-column",
+                row: "flex-row",
+            },
         },
         defaultVariants: {
             variant: "primary",
+            Width: "default",
+            itemsPosition: "column",
         },
     }
 );
 
-export function Card({ children, variant = "primary", Width = "default" }: props) {
+export function Card({ children, variant, Width, itemsPosition, className }: props) {
 
     return (
-        <View className={buttonVariants({ variant, Width })}>
+        <View className={buttonVariants({ variant, Width,itemsPosition, className })}>
             {children}
         </View>
     );

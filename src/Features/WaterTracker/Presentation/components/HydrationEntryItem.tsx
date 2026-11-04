@@ -1,6 +1,7 @@
-import {useColorScheme, View} from "react-native";
-import {Host, Button, Text, Spacer, Row, Column} from '@expo/ui';
+import {useColorScheme,Text, View} from "react-native";
 import {Colors} from "@/styles/Colors";
+import {Card} from "@/components/Card";
+import {AccentButton} from "@/components/AccentButton";
 
 type props = {amount: number, id: string, time: string, removeWater: (id: string) => void}
 
@@ -14,18 +15,16 @@ export default function HydrationEntryItem({amount, id, time,removeWater}: props
     const ampm = hours < 12 ? "AM" : "PM";
 
     return(
-        <View className="flex-col p-4 rounded-3xl bg-surface">
-            <Host   matchContents={{ horizontal: false, vertical: true }}
-                    style={{ width: '100%'}}>
-                <Row alignment={"center"}>
-                    <Column spacing={0} alignment="start">
-                        <Text textStyle={{fontSize: 29,fontWeight: "800"}}>{amount.toString() + "ml"}</Text>
-                        <Text textStyle={{color: theme.muted}}>{hours12 + ":" + formattedMin + " " + ampm}</Text>
-                    </Column>
-                    <Spacer flexible/>
-                    <Button variant="outlined" onPress={() => removeWater(id)} label={"Remove"}/>
-                </Row>
-            </Host>
-        </View>
+        <Card itemsPosition={"row"} className={"justify-between"}>
+            <View className={""}>
+                <Text className={"text-4xl font-bold text-text-primary"}>
+                    {amount.toString() + "ml"}
+                </Text>
+                <Text className={"text-muted font-semibold"}>
+                    {hours12 + ":" + formattedMin + " " + ampm}
+                </Text>
+            </View>
+            <AccentButton onPress={() => removeWater(id)} icon={"trash-bin"}/>
+        </Card>
     )
 }

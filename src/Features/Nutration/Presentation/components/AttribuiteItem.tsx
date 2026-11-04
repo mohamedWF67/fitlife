@@ -18,7 +18,7 @@ export default function AttribuiteItem({item,progress,name}:props) {
             <Text className={"text-muted text-xl font-semibold text-center"}>
                 {item}
             </Text>
-            <View className={"flex h-2 w-20"}>
+            <View className={"flex h-2 w-20 rounded-2xl overflow-hidden"}>
                 <Animated.View className={"bg-border absolute w-full h-full rounded-2xl"} />
                 <Animated.View
                     className={"h-full rounded-2xl absolute"}

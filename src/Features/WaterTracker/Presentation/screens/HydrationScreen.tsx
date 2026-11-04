@@ -20,9 +20,9 @@ export default function HydrationScreen() {
         <Reanimated.View className={"absolute left-0 right-0 rounded-tl-3xl rounded-tr-3xl bottom-0 bg-blue-400"}
                          style={{height: `${progress * 100}%`,transitionProperty: 'height',
                              transitionDuration: 300,transitionTimingFunction: 'ease-in-out'}}/>
-        <SafeAreaView className="flex-1">
+        <SafeAreaView className="flex-1 items-center">
             <KeyboardAvoidingView
-                style={{ flex: 1 }}
+                className="flex-1 max-w-160 w-full"
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
                 { !isEntriesEmpty ?
