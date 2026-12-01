@@ -14,3 +14,5 @@ export interface HydrationLog {
     goal: number,
     days: HydrationDay[],
 }
+
+export type Row = { id: string; amount_ml: number; logged_at: string };

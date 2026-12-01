@@ -1,13 +1,14 @@
-import { View } from 'react-native';
+import {ActivityIndicator, View} from 'react-native';
 import {cva, VariantProps} from "class-variance-authority";
 import React from "react";
 
 type props = {
     children: React.ReactNode;
     className?: string;
-} & VariantProps<typeof buttonVariants>;
+    loading?: boolean
+} & VariantProps<typeof cardVariants>;
 
-const buttonVariants = cva(
+const cardVariants = cva(
     "flex p-4 gap-4 rounded-3xl bg-surface items",
     {
         variants: {
@@ -34,11 +35,11 @@ const buttonVariants = cva(
     }
 );
 
-export function Card({ children, variant, Width, itemsPosition, className }: props) {
+export function Card({ children, variant, Width, itemsPosition, className, loading }: props) {
 
     return (
-        <View className={buttonVariants({ variant, Width,itemsPosition, className })}>
-            {children}
+        <View className={cardVariants({ variant, Width,itemsPosition, className })}>
+            {loading ? <ActivityIndicator /> : children}
         </View>
     );
 }

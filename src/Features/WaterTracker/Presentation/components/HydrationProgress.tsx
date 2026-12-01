@@ -5,9 +5,9 @@ import Animated, { FadeIn,} from "react-native-reanimated";
 import {TextInput} from "react-native"
 import {Card} from "@/components/Card";
 
-type props = {total: number,cups: number, goal: number, progress: number,resetHydration: () => void, addWater: (amount: number) => void, removeLastWater: () => void, entries: any[]}
+type props = {total: number,cups: number, goal: number, progress: number, addWater: (amount: number) => void, loading?: boolean, removeLastWater: () => void, entries: any[]}
 const QuickAmounts = [250,500,750];
-export default function HydrationProgress({total,cups, goal, progress, addWater,removeLastWater,entries}: props) {
+export default function HydrationProgress({total,cups, goal, progress, loading, addWater,removeLastWater,entries}: props) {
     const [quickAmount, setQuickAmount] = useState<number | "Custom">(QuickAmounts[0]);
     const [customAmount, setCustomAmount] = useState("");
     const isCustomAmount = quickAmount === "Custom";

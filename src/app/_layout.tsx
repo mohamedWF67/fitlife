@@ -25,7 +25,7 @@ function RootNavigator() {
 
     return (
         // Keyed by user id so feature state resets when a different user signs in
-        <WorkoutProvider>
+        <WorkoutProvider key={session?.user.id ?? "signed-out"}>
             <NutritionProvider>
                 <HydrationProvider>
                     <StatusBar style="dark" />

@@ -12,7 +12,7 @@ import {Ionicons} from "@react-native-vector-icons/ionicons";
 const SafeAreaView = styled(RNSafeAreaView);
 
 export default function HydrationScreen() {
-    const {entries,cups,goal,total, progress, addWater, removeWater,removeLastWater, resetHydration} = useHydration();
+    const {entries,cups,goal,total, progress, loading, addWater, removeWater,removeLastWater} = useHydration();
     const isEntriesEmpty = entries.length === 0;
 
     return <View className="flex-1 pl-4 pr-4 bg-background">
@@ -43,7 +43,7 @@ export default function HydrationScreen() {
                     </View>
                 }
             <View className="pt-3 pb-3">
-                <HydrationProgress cups={cups} entries={entries} removeLastWater={() => removeLastWater()} addWater={addWater} resetHydration={() => resetHydration()} total={total} progress={progress} goal={goal} />
+                <HydrationProgress cups={cups} entries={entries} removeLastWater={() => removeLastWater()} addWater={addWater} loading={loading} total={total} progress={progress} goal={goal} />
             </View>
         </KeyboardAvoidingView>
         </SafeAreaView>
