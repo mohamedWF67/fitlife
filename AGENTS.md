@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## AI interaction log (coursework requirement)
+
+Any AI agent that generates or modifies code in this repository MUST append an entry to `docs/ai-log-raw.md` in the same turn, using the format at the top of that file:
+- Number entries sequentially (AI-1, AI-2, ...), with the date, feature/module, tool, and files affected.
+- Record the user's prompt **verbatim** and the **complete** code output verbatim (no summaries, no "..." truncation).
+- Never edit or delete past entries.
+- Do NOT write critical analysis, verification, or rationale — the student writes those.
