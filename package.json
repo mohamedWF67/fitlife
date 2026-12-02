@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.23",
+    "@op-engineering/op-sqlite": "18.2.5",
     "@powersync/adapter-sql-js": "^0.0.28",
     "@powersync/common": "^2.5.0",
     "@powersync/react": "^2.2.1",
