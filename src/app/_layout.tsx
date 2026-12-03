@@ -9,6 +9,7 @@ import HydrationProvider from '@/Features/WaterTracker/Presentation/models/Hydra
 import {useEffect} from "react";
 import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
+import PowerSyncProvider from "@/database/PowerSyncProvider";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,32 +19,37 @@ function RootNavigator() {
     const theme = Colors[mode];
 
     useEffect(() => {
-        if (!isLoading) SplashScreen.hideAsync().catch(() => {});
+        if (!isLoading)
+            SplashScreen.hideAsync().catch(() => {});
     }, [isLoading]);
 
     if (isLoading) return null;
 
     return (
-        // Keyed by user id so feature state resets when a different user signs in
-        <WorkoutProvider key={session?.user.id ?? "signed-out"}>
-            <NutritionProvider>
-                <HydrationProvider>
-                    <StatusBar style="dark" />
-                    <Stack screenOptions={{ headerShown: false,
-                        contentStyle: {
-                            backgroundColor: theme.background,
-                        },
-                    }}>
-                        <Stack.Protected guard={!!session}>
-                            <Stack.Screen name="(tabs)" />
-                        </Stack.Protected>
-                        <Stack.Protected guard={!session}>
-                            <Stack.Screen name="(auth)" />
-                        </Stack.Protected>
-                    </Stack>
-                </HydrationProvider>
-            </NutritionProvider>
-        </WorkoutProvider>
+        <PowerSyncProvider>
+            <WorkoutProvider key={session?.user.id ?? "signed-out"}>
+                <NutritionProvider>
+                    <HydrationProvider>
+                        <StatusBar style="dark" />
+
+                        <Stack screenOptions={{
+                            headerShown: false,
+                            contentStyle: {
+                                backgroundColor: theme.background,
+                            },
+                        }}>
+                            <Stack.Protected guard={!!session}>
+                                <Stack.Screen name="(tabs)" />
+                            </Stack.Protected>
+
+                            <Stack.Protected guard={!session}>
+                                <Stack.Screen name="(auth)" />
+                            </Stack.Protected>
+                        </Stack>
+                    </HydrationProvider>
+                </NutritionProvider>
+            </WorkoutProvider>
+        </PowerSyncProvider>
     );
 }
 

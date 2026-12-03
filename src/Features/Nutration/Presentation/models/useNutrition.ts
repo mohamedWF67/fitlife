@@ -1,27 +1,35 @@
 import {createContext, useContext, useMemo, useState} from "react";
-import {NutritionEntry} from "@/Features/Nutration/domain/entities/NutritionLog";
-import {Nutrition} from "@/Features/Nutration/data/mock/Nutrition";
+import {MealInput, NutritionEntry} from "@/Features/Nutration/domain/entities/NutritionLog";
+import {useAuth} from "@/Features/Auth/Presentation/modals/AuthProvider";
+import {usePowerSync, useQuery} from "@powersync/react";
+import {toCompilableQuery} from "@powersync/drizzle-driver";
+import {
+    addEntry,
+    deleteEntry,
+    getGoalsQuery,
+    getTodayEntriesQuery
+} from "@/Features/Nutration/data/repo/LocalNutritionRepo";
+import {toEntry} from "@/Features/Nutration/domain/usecases/NutritionUtils";
 
-export type Macros = {calories: number, proteins: number, carbs: number, fats: number};
+export type Macros = { calories: number, proteins: number, carbs: number, fats: number };
 
-const defaultGoals: Macros = {calories: 2000, proteins: 120, carbs: 250, fats: 70};
-
-const getTodayKey = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-// Owns the nutrition state. Only NutritionProvider calls this; screens use useNutrition() to share one copy.
+const defaultGoals: Macros = { calories: 2000, proteins: 120, carbs: 250, fats: 70 };
 export const useNutritionState = () => {
 
-    const allEntries = Nutrition;
+    const db = usePowerSync();
+    const { session } = useAuth();
+    const userId = session!.user.id;
+    const [error, setError] = useState<string | null>(null);
 
-    const today = Nutrition.days.find(d => d.date === getTodayKey());
+    const entriesQuery = useQuery(toCompilableQuery(getTodayEntriesQuery(db, userId)));
+    const goalsQuery = useQuery(toCompilableQuery(getGoalsQuery(db, userId)));
 
-    const [entries, setEntries] = useState<NutritionEntry[]>(today?.entries ?? []);
-    const goals: Macros = today
-        ? {calories: today.goalCalories, proteins: today.goalProteins, carbs: today.goalCarbs, fats: today.goalFats}
-        : defaultGoals;
+    const entries: NutritionEntry[] = useMemo(
+        () => entriesQuery.data.map(toEntry),
+        [entriesQuery.data]
+    );
+    const goals: Macros = goalsQuery.data[0] ?? defaultGoals;
+    const loading = entriesQuery.isLoading || goalsQuery.isLoading;
     const meals = entries.length;
 
     const totals = useMemo(
@@ -32,10 +40,10 @@ export const useNutritionState = () => {
                 carbs: sum.carbs + entry.carbs,
                 fats: sum.fats + entry.fats,
             }),
-            {calories: 0, proteins: 0, carbs: 0, fats: 0}
+            { calories: 0, proteins: 0, carbs: 0, fats: 0 }
         ),
         [entries]
-    )
+    );
 
     const progress: Macros = {
         calories: Math.min(totals.calories / goals.calories, 1),
@@ -51,34 +59,39 @@ export const useNutritionState = () => {
         fats: Math.min(entry.fats / (goals.fats / 3), 1),
     });
 
-    const addMeal = (meal: Macros) => {
-        if (meal.calories <= 0) return;
-        const now = new Date();
-        const time = now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0');
-        console.log(Date.now() + " Adding " + meal.calories + " kcal");
-        setEntries(prev => [...prev, {id: Date.now().toString(), time, ...meal}]);
-    }
-
-    const removeMeal = (id: string) => {
-        console.log(Date.now() + " Removing " + id);
-        setEntries(prev => prev.filter(entry => entry.id !== id));
-    }
-
-    const removeLastMeal = () => {
-        console.log(Date.now() + " Removing ");
-
-        if (entries.length >= 1)
-            removeMeal(entries[entries.length - 1].id);
-        else{
-            alert("No meal to remove");
+    const addMeal = async (meal: MealInput): Promise<boolean> => {
+        try {
+            await addEntry(db, userId, meal);   // validates, then writes locally; PowerSync uploads it
+            setError(null);
+            return true;
+        } catch (e: any) {
+            setError(e.message ?? "Couldn't save that meal");
+            return false;
         }
-    }
+    };
 
-    const resetNutrition = () => {
-        setEntries([]);
-        console.log(Date.now() + " Resetting nutrition");
-    }
-    return {allEntries,meals,entries,goals,totals, progress,getEntryProgress, addMeal, removeMeal,removeLastMeal, resetNutrition};
+    const removeMeal = async (id: string) => {
+        try {
+            await deleteEntry(db, userId, id);
+            setError(null);
+        } catch (e: any) {
+            setError(e.message ?? "Couldn't remove that meal");
+        }
+    };
+
+
+    const removeLastMeal = async () => {
+        if (entries.length === 0) {
+            setError("No meal to remove");
+            return;
+        }
+        await removeMeal(entries[entries.length - 1].id);
+    };
+
+    return {
+        entries, meals, goals, totals, progress, loading, error,
+        getEntryProgress, addMeal, removeMeal, removeLastMeal,
+    };
 }
 
 export const NutritionContext = createContext<ReturnType<typeof useNutritionState> | null>(null);

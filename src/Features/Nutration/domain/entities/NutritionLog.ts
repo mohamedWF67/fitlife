@@ -1,5 +1,6 @@
 export interface NutritionEntry {
     id: string,
+    name: string,
     time: string,
     calories: number,
     proteins: number,
@@ -18,4 +19,12 @@ export interface NutritionDay {
 
 export interface NutritionLog {
     days: NutritionDay[],
+}
+
+export interface MealInput {
+    name: string,
+    calories: number,
+    proteins: number,
+    carbs: number,
+    fats: number,
 }
