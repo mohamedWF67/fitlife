@@ -60,36 +60,21 @@ jobs:
           cd ios
           pod install
 
+      # Xcode's build output (DerivedData) must stay OUTSIDE the project folder.
+      # During a Release build, Metro compiles global.css with Tailwind, and
+      # Tailwind scans every file in the project folder that is not in
+      # .gitignore for class names. With DerivedData inside the project it reads
+      # gigabytes of compiler output and Node is killed for lack of memory
+      # ("Killed: 9" in "Generate updates resources for expo-updates").
       - name: Locate Xcode workspace
         run: |
           WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
           test -n "$WORKSPACE"
           echo "WORKSPACE=$WORKSPACE" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$WORKSPACE" .xcworkspace)" >> "$GITHUB_ENV"
+          echo "DERIVED_DATA=$RUNNER_TEMP/DerivedData" >> "$GITHUB_ENV"
 
-      # The Release build runs two Node/Metro jobs: expo-updates bundles the app
-      # to embed its update manifest, and "Bundle React Native code and images"
-      # creates main.jsbundle. In a single build, the expo-updates job runs while
-      # Xcode is still compiling native code, and the 7 GB runner kills it for
-      # lack of memory ("Killed: 9"). So the build runs in two passes:
-      #   1. compile all native code with JS bundling skipped (SKIP_BUNDLING=1);
-      #   2. build again: native code is up to date, so the bundling jobs run alone.
-      - name: Compile native code (pass 1 of 2)
-        run: |
-          set -o pipefail
-          SKIP_BUNDLING=1 xcodebuild \
-            -workspace "$WORKSPACE" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination "generic/platform=iOS" \
-            -derivedDataPath "$PWD/build" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee xcodebuild-pass1.log
-
-      - name: Bundle JavaScript and finish the app (pass 2 of 2)
+      - name: Build unsigned iOS application
         run: |
           set -o pipefail
           xcodebuild \
@@ -98,15 +83,15 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
-            -derivedDataPath "$PWD/build" \
+            -derivedDataPath "$DERIVED_DATA" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee xcodebuild-pass2.log
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
 
       - name: Verify app bundle
         run: |
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          APP=$(find "$DERIVED_DATA/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
           test -n "$APP"
           echo "APP=$APP" >> "$GITHUB_ENV"
           echo "App bundle: $APP ($(du -sh "$APP" | cut -f1))"
@@ -130,8 +115,9 @@ jobs:
 
       - name: Create unsigned IPA
         run: |
-          mkdir -p Payload
-          cp -R "$APP" Payload/
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
           zip -qry FitLife-unsigned.ipa Payload
           ls -lh FitLife-unsigned.ipa
 
@@ -139,14 +125,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FitLife-iOS
-          path: FitLife-unsigned.ipa
+          path: ${{ runner.temp }}/ipa/FitLife-unsigned.ipa
           retention-days: 7
 
-      - name: Upload build logs
+      - name: Upload build log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: xcodebuild-logs
-          path: xcodebuild-pass*.log
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
           retention-days: 7
           if-no-files-found: ignore
