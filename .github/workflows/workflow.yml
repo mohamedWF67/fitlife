@@ -2,9 +2,6 @@ name: Build Unsigned iOS App
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - '**'
 
 jobs:
   build-ios:
@@ -16,6 +13,8 @@ jobs:
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       EXPO_PUBLIC_POWERSYNC_URL: ${{ secrets.EXPO_PUBLIC_POWERSYNC_URL }}
 
+      EXPO_USE_PRECOMPILED_MODULES: "0"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -23,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
 
       - name: Verify Xcode
@@ -32,8 +31,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate iOS native project
-        run: npx expo prebuild --platform ios --no-install
+      - name: Check environment variables
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL"
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          test -n "$EXPO_PUBLIC_POWERSYNC_URL"
+
+      - name: Check Expo dependencies
+        run: npx expo install --check
+
+      - name: Generate clean iOS native project
+        run: |
+          npx expo prebuild --platform ios --clean --no-install
+
+      - name: Verify native build properties
+        run: cat ios/Podfile.properties.json
 
       - name: Install CocoaPods
         run: |
@@ -48,7 +60,7 @@ jobs:
           xcodebuild \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
-            -configuration Debug \
+            -configuration Release \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath "$PWD/build" \
@@ -61,7 +73,7 @@ jobs:
         run: |
           mkdir -p Payload
 
-          APP=$(find build/Build/Products/Debug-iphoneos \
+          APP=$(find build/Build/Products/Release-iphoneos \
             -maxdepth 1 -name "*.app" | head -n 1)
 
           test -n "$APP"
