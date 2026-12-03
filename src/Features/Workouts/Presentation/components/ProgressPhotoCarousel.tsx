@@ -15,7 +15,6 @@ export default function ProgressPhotoCarousel() {
   const current = photos[shown];
 
   useEffect(() => {
-    // A new photo is always today's, so it lands at the end: scroll to it.
     if (photos.length > previousCount.current) listRef.current?.scrollToEnd({ animated: true });
     previousCount.current = photos.length;
   }, [photos.length]);

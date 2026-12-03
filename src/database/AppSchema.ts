@@ -43,6 +43,22 @@ export const nutritionEntries = sqliteTable(
     ]
 );
 
+export const progressPhotos = sqliteTable(
+    "progress_photos",
+    {
+        id: text("id").primaryKey().notNull(),
+        user_id: text("user_id").notNull(),
+        storage_path: text("storage_path").notNull(),
+        taken_at: text("taken_at").notNull(),
+    },
+    (table) => [
+        index("user_taken").on(
+            table.user_id,
+            table.taken_at
+        )
+    ]
+);
+
 export const profiles = sqliteTable("profiles", {
     id: text("id").primaryKey().notNull(),
     display_name: text("display_name"),
@@ -57,6 +73,7 @@ export const profiles = sqliteTable("profiles", {
 export const drizzleSchema = {
     hydration_entries: hydrationEntries,
     nutrition_entries: nutritionEntries,
+    progress_photos: progressPhotos,
     profiles
 };
 
@@ -67,3 +84,4 @@ export type Database = (typeof AppSchema)["types"];
 export type HydrationRow = typeof hydrationEntries.$inferSelect;
 export type ProfileRow = typeof profiles.$inferSelect;
 export type NutritionRow = typeof nutritionEntries.$inferSelect;
+export type ProgressPhotoRow = typeof progressPhotos.$inferSelect;
