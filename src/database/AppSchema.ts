@@ -1,34 +1,46 @@
-import { column, Schema, Table } from "@powersync/common";
+import {
+    sqliteTable,
+    text,
+    integer,
+    index
+} from "drizzle-orm/sqlite-core";
+import { DrizzleAppSchema } from "@powersync/drizzle-driver";
 
-const hydration_entries = new Table(
+export const hydrationEntries = sqliteTable(
+    "hydration_entries",
     {
-        user_id: column.text,
-        amount_ml: column.integer,
-        logged_at: column.text,
+        id: text("id").primaryKey().notNull(),
+        user_id: text("user_id").notNull(),
+        amount_ml: integer("amount_ml").notNull(),
+        logged_at: text("logged_at").notNull(),
     },
-    {
-        indexes: {
-            user_date: ["user_id", "logged_at"],
-        },
-    }
+    (table) => [
+        index("user_date").on(
+            table.user_id,
+            table.logged_at
+        )
+    ]
 );
 
-const profiles = new Table({
-    display_name: column.text,
-    goal_water_ml: column.integer,
-    goal_calories: column.integer,
-    goal_protein_g: column.integer,
-    goal_carbs_g: column.integer,
-    goal_fats_g: column.integer,
-    created_at: column.text,
+export const profiles = sqliteTable("profiles", {
+    id: text("id").primaryKey().notNull(),
+    display_name: text("display_name"),
+    goal_water_ml: integer("goal_water_ml").notNull(),
+    goal_calories: integer("goal_calories").notNull(),
+    goal_protein_g: integer("goal_protein_g").notNull(),
+    goal_carbs_g: integer("goal_carbs_g").notNull(),
+    goal_fats_g: integer("goal_fats_g").notNull(),
+    created_at: text("created_at"),
 });
 
-export const AppSchema = new Schema({
-    hydration_entries,
-    profiles,
-});
+export const drizzleSchema = {
+    hydration_entries: hydrationEntries,
+    profiles
+};
+
+export const AppSchema = new DrizzleAppSchema(drizzleSchema);
 
 export type Database = (typeof AppSchema)["types"];
 
-export type HydrationRow = Database["hydration_entries"];
-export type ProfileRow = Database["profiles"];
+export type HydrationRow = typeof hydrationEntries.$inferSelect;
+export type ProfileRow = typeof profiles.$inferSelect;

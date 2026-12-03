@@ -1,28 +1,54 @@
-import {createContext, useContext, useEffect, useMemo, useState} from "react";
-import { HydrationEntry} from "@/Features/WaterTracker/domain/entities/HydrationLog";
+import { usePowerSync, useQuery } from "@powersync/react";
+import { toCompilableQuery } from "@powersync/drizzle-driver";
+import {createContext, useContext, useMemo, useState} from "react";
+import { useAuth } from "@/Features/Auth/Presentation/modals/AuthProvider";
+
 import {
+    getEntriesQuery,
+    getGoalQuery,
     addEntry,
-    deleteEntry,
-    getTodayEntries,
-    getWaterGoal
-} from "@/Features/WaterTracker/data/repo/SupabaseHydrationRepository";
+    deleteEntry
+} from "@/Features/WaterTracker/data/repo/LocalHydrationRepo";
+
+import {
+    toEntry,
+    todayRange
+} from "@/Features/WaterTracker/domain/usecases/HydrationUtils";
 
 // Owns the hydration state. Only HydrationProvider calls this; screens use useHydration() to share one copy.
 export const useHydrationState = () => {
-    const [entries, setEntries] = useState<HydrationEntry[]>([]);
-    const [goal, setGoal] = useState(2000);
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const db = usePowerSync();
+    const { session } = useAuth();
 
-    useEffect(() => {
-        Promise.all([getTodayEntries(), getWaterGoal()])
-            .then(([todayEntries, waterGoal]) => {
-                setEntries(todayEntries);
-                setGoal(waterGoal);
-            })
-            .catch(e => setError(e.message ?? "Couldn't load your water log"))
-            .finally(() => setLoading(false));
-    }, []);
+    const userId = session!.user.id;
+
+    const entriesQuery = useQuery(
+        toCompilableQuery(getEntriesQuery(db, userId))
+    );
+
+    const goalQuery = useQuery(
+        toCompilableQuery(getGoalQuery(db, userId))
+    );
+
+    const { start, end } = todayRange();
+
+    const entries = entriesQuery.data
+        .filter(row => {
+            const time = new Date(row.logged_at).getTime();
+
+            return time >= new Date(start).getTime()
+                && time < new Date(end).getTime();
+        })
+        .sort((a, b) =>
+            new Date(a.logged_at).getTime()
+            - new Date(b.logged_at).getTime()
+        )
+        .map(toEntry);
+
+    const goal = goalQuery.data[0]?.goal_water_ml ?? 2500;
+
+    const loading = entriesQuery.isLoading || goalQuery.isLoading;
 
     const total = useMemo(() => entries.reduce((sum, entry) => sum + entry.amountMl, 0), [entries])
 
@@ -33,8 +59,7 @@ export const useHydrationState = () => {
             return;
         }
         try {
-            const entry = await addEntry(amountMl);
-            setEntries(prev => [...prev, entry]);
+            await addEntry(db,userId,amountMl);
             setError(null);
         } catch (e: any) {
             setError(e.message ?? "Couldn't save that entry");
@@ -43,8 +68,7 @@ export const useHydrationState = () => {
 
     const removeWater = async (id: string) => {
         try {
-            await deleteEntry(id);
-            setEntries(prev => prev.filter(e => e.id !== id));
+            await deleteEntry(db, userId, id);
         } catch (e: any) {
             setError(e.message ?? "Couldn't remove that entry");
         }

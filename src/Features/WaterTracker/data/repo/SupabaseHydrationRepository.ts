@@ -1,22 +1,6 @@
-import {HydrationEntry, Row} from "@/Features/WaterTracker/domain/entities/HydrationLog";
+import {HydrationEntry} from "@/Features/WaterTracker/domain/entities/HydrationLog";
 import {supabase} from "@/services/supabase";
-
-const toEntry = (row: Row): HydrationEntry => {
-    const d = new Date(row.logged_at);
-    return {
-        id: row.id,
-        amountMl: row.amount_ml,
-        time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
-    };
-};
-
-const todayRange = () => {
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-    return { start: start.toISOString(), end: end.toISOString() };
-};
+import {todayRange, toEntry} from "@/Features/WaterTracker/domain/usecases/HydrationUtils";
 
 export async function getTodayEntries(): Promise<HydrationEntry[]> {
     const { start, end } = todayRange();

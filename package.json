@@ -7,6 +7,7 @@
     "@op-engineering/op-sqlite": "18.2.5",
     "@powersync/adapter-sql-js": "^0.0.28",
     "@powersync/common": "^2.5.0",
+    "@powersync/drizzle-driver": "^0.8.0",
     "@powersync/react": "^2.2.1",
     "@powersync/react-native": "^2.4.1",
     "@powersync/web": "^2.7.0",
@@ -14,6 +15,7 @@
     "@react-native-vector-icons/ionicons": "^14.0.0",
     "@supabase/supabase-js": "^2.118.0",
     "class-variance-authority": "^0.7.1",
+    "drizzle-orm": "^0.45.4",
     "expo": "^58.0.19",
     "expo-constants": "~58.0.13",
     "expo-crypto": "~58.0.9",
@@ -66,7 +68,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "postinstall": "powersync-web copy-assets"
   },
   "private": true
 }
