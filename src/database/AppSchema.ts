@@ -2,7 +2,8 @@ import {
     sqliteTable,
     text,
     integer,
-    index
+    index,
+    real
 } from "drizzle-orm/sqlite-core";
 import { DrizzleAppSchema } from "@powersync/drizzle-driver";
 
@@ -13,6 +14,26 @@ export const hydrationEntries = sqliteTable(
         user_id: text("user_id").notNull(),
         amount_ml: integer("amount_ml").notNull(),
         logged_at: text("logged_at").notNull(),
+    },
+    (table) => [
+        index("user_date").on(
+            table.user_id,
+            table.logged_at
+        )
+    ]
+);
+
+export const nutritionEntries = sqliteTable(
+    "nutrition_entries",
+    {
+    id: text("id").primaryKey().notNull(),
+    user_id: text("user_id").notNull(),
+    name: text("name").notNull(),
+    logged_at: text("logged_at").notNull(),
+    calories: integer("calories").notNull(),
+    protein_g: real("protein_g").notNull(),
+    carbs_g: real("carbs_g").notNull(),
+    fats_g: real("fats_g").notNull(),
     },
     (table) => [
         index("user_date").on(
@@ -35,6 +56,7 @@ export const profiles = sqliteTable("profiles", {
 
 export const drizzleSchema = {
     hydration_entries: hydrationEntries,
+    nutrition_entries: nutritionEntries,
     profiles
 };
 
@@ -44,3 +66,4 @@ export type Database = (typeof AppSchema)["types"];
 
 export type HydrationRow = typeof hydrationEntries.$inferSelect;
 export type ProfileRow = typeof profiles.$inferSelect;
+export type NutritionRow = typeof nutritionEntries.$inferSelect;

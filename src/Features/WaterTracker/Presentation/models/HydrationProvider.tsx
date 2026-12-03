@@ -11,7 +11,6 @@ export default function HydrationProvider({children}:props){
     const {session} = useAuth();
     const db = usePowerSyncOrNull();
 
-    // Hydration entries live in the local PowerSync database, which only exists while signed in.
     if (!session || !db) return <>{children}</>;
 
     return <SignedInHydrationProvider>{children}</SignedInHydrationProvider>;

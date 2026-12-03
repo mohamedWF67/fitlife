@@ -57,7 +57,7 @@ export class SupabaseConnector
         for (const operation of transaction.crud) {
 
             // Currently only WaterTracker supports local writes.
-            if (operation.table !== "hydration_entries") {
+            if (operation.table !== "hydration_entries" && operation.table !== "nutrition_entries") {
                 throw new Error(
                     `Unsupported table: ${operation.table}`
                 );

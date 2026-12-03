@@ -1,13 +1,13 @@
 import {useState} from "react";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
-import {Macros} from "@/Features/Nutration/Presentation/models/useNutrition";
 import { Card } from "@/components/Card";
 import {AccentButton} from "@/components/AccentButton";
 import {Colors} from "@/styles/Colors";
-import {useColorScheme} from "react-native";
+import {Alert, useColorScheme} from "react-native";
+import {MealInput} from "@/Features/Nutration/domain/entities/NutritionLog";
 
 type props = {
-    addMeal: (meal: Macros) => void,
+    addMeal: (meal: MealInput) => Promise<boolean>,
 }
 
 export default function MealEntryCard({addMeal}:props){
@@ -15,18 +15,32 @@ export default function MealEntryCard({addMeal}:props){
     const [proteins, setProteins] = useState("");
     const [carbs, setCarbs] = useState("");
     const [fats, setFats] = useState("");
+    const [name, setName] = useState("");
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
 
-    const saveMeal = () => {
-        addMeal({calories: Number(calories), proteins: Number(proteins), carbs: Number(carbs), fats: Number(fats)});
+    const  saveMeal = async () => {
+        const saved = await addMeal({
+            calories: Number(calories),
+            name: "test",
+            proteins: Number(proteins),
+            carbs: Number(carbs),
+            fats: Number(fats)
+        });
+
+        if (!saved) {
+            Alert.alert("Meal Not Saved");
+        }
+
         setCalories("");
         setProteins("");
         setCarbs("");
         setFats("");
+        setName("");
+
     }
 
-    const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "";
+    const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "" || name.trim() !== "";
 
     return(
         <Card Width="short">
