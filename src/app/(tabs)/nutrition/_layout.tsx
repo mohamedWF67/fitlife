@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
-import {useColorScheme} from "react-native";
 import {Colors} from "@/styles/Colors";
+import {useColorScheme} from "react-native";
 
 export default function NutritionLayout() {
     const mode = useColorScheme() ?? "light";
@@ -9,29 +9,38 @@ export default function NutritionLayout() {
     return (
         <Stack
             screenOptions={{
+                headerTransparent: false,
                 contentStyle: {
                     backgroundColor: theme.background,
                 },
-            }}>
+                headerStyle: {
+                    backgroundColor: theme.background
+                },
+                headerTintColor: theme.text
+            }}
+        >
             <Stack.Screen
                 name="index"
                 options={{
                     title: "Nutrition",
-                    headerShown: false
+                    headerShown: false,
                 }}
             />
+
             <Stack.Screen
                 name="MealLog"
                 options={{
                     title: "Meal Log",
-                    headerTintColor: theme.text
+                    headerBackTitle: "Nutrition"
                 }}
             />
+
             <Stack.Screen
                 name="MealEntry"
                 options={{
                     title: "Add Meal",
-                    headerTintColor: theme.text
+                    headerTintColor: theme.text,
+                    headerTransparent: true
                 }}
             />
         </Stack>

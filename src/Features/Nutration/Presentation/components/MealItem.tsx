@@ -16,9 +16,9 @@ export default function MealItem({item,progress}:props) {
 
     return(
         <Card variant={"listItem"}>
-            <View className={"flex items-center flex-row w-full pb-2 justify-between"}>
+            <View className={"flex items-center pl-2 pr-2 flex-row w-full justify-between"}>
                 <Text className={"text-text-primary text-xl font-bold"}>{item.name}</Text>
-                <Text className={"text-text-primary text-xl"}>{`${hours12}:${formattedMin} ${ampm}`}</Text>
+                <Text className={"text-muted text-xl"}>{`${hours12}:${formattedMin} ${ampm}`}</Text>
             </View>
             <View className={"flex flex-row w-full justify-between"}>
             <AttribuiteItem color={"#b56e26"} name={"Calories"} progress={progress.calories} item={item.calories}/>

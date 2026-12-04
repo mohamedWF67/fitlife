@@ -32,3 +32,21 @@ export function validateMeal(meal: MealInput): string | null {
     }
     return null;
 }
+
+export function metCalorieGoal(totalCalories: number, goal: number, tolerance = 0.1): boolean {
+    if (goal <= 0) return false;
+    return Math.abs(totalCalories - goal) <= goal * tolerance;
+}
+
+export const parseDayKey = (key: string): Date => {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+};
+
+export const dateRange = (date: Date) => {
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    return { start: start.toISOString(), end: end.toISOString() };
+};

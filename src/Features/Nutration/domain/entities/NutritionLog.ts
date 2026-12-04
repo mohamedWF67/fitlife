@@ -28,3 +28,8 @@ export interface MealInput {
     carbs: number,
     fats: number,
 }
+
+export interface DayStatus {
+    date: string,
+    metGoal: boolean,
+}

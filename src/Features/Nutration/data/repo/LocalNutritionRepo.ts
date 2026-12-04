@@ -5,7 +5,7 @@ import * as Crypto from "expo-crypto";
 import { nutritionEntries, profiles} from "@/database/AppSchema";
 import {todayRange} from "@/Features/WaterTracker/domain/usecases/HydrationUtils";
 import {MealInput, NutritionEntry} from "@/Features/Nutration/domain/entities/NutritionLog";
-import {toEntry, validateMeal} from "@/Features/Nutration/domain/usecases/NutritionUtils";
+import {toEntry, validateMeal, dateRange} from "@/Features/Nutration/domain/usecases/NutritionUtils";
 
 export function getTodayEntriesQuery(db: CommonPowerSyncDatabase, userId: string) {
     const { start, end } = todayRange();
@@ -18,6 +18,33 @@ export function getTodayEntriesQuery(db: CommonPowerSyncDatabase, userId: string
             sql`datetime(${nutritionEntries.logged_at}) < datetime(${end})`,
         ))
         .orderBy(asc(nutritionEntries.logged_at));
+}
+
+export function getDateEntriesQuery(db: CommonPowerSyncDatabase, userId: string, date: Date) {
+    const { start, end } = dateRange(date);
+    return getDrizzle(db)
+        .select()
+        .from(nutritionEntries)
+        .where(and(
+            eq(nutritionEntries.user_id, userId),
+            sql`datetime(${nutritionEntries.logged_at}) >= datetime(${start})`,
+            sql`datetime(${nutritionEntries.logged_at}) < datetime(${end})`,
+        ))
+        .orderBy(asc(nutritionEntries.logged_at));
+}
+
+// One row per local day that has entries: { date: "2026-12-04", calories: 1840 }
+export function getDailyCaloriesQuery(db: CommonPowerSyncDatabase, userId: string) {
+    const day = sql<string>`date(${nutritionEntries.logged_at}, 'localtime')`;
+    return getDrizzle(db)
+        .select({
+            date: day,
+            calories: sql<number>`sum(${nutritionEntries.calories})`,
+        })
+        .from(nutritionEntries)
+        .where(eq(nutritionEntries.user_id, userId))
+        .groupBy(day)
+        .orderBy(asc(day));
 }
 
 export function getGoalsQuery(db: CommonPowerSyncDatabase, userId: string) {
