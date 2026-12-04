@@ -10,6 +10,7 @@ import {useEffect} from "react";
 import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
 import PowerSyncProvider from "@/database/PowerSyncProvider";
+import {GestureHandlerRootView} from "react-native-gesture-handler";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,7 +32,7 @@ function RootNavigator() {
                 <NutritionProvider>
                     <HydrationProvider>
                         <StatusBar style="dark" />
-
+                        <GestureHandlerRootView style={{ flex: 1 }}>
                         <Stack screenOptions={{
                             headerShown: false,
                             contentStyle: {
@@ -46,6 +47,7 @@ function RootNavigator() {
                                 <Stack.Screen name="(auth)" />
                             </Stack.Protected>
                         </Stack>
+                        </GestureHandlerRootView>
                     </HydrationProvider>
                 </NutritionProvider>
             </WorkoutProvider>

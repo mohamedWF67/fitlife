@@ -3,29 +3,33 @@ import {useNutrition} from "@/Features/Nutration/Presentation/models/useNutritio
 import MealItem from "@/Features/Nutration/Presentation/components/MealItem";
 import {Ionicons} from "@react-native-vector-icons/ionicons";
 import {AccentButton} from "@/components/AccentButton";
-import {useState} from "react";
+import {useCallback, useState} from "react";
 import NutritionCalendar from "@/Features/Nutration/Presentation/components/NutritionCalender";
 import {BottomSheet, RNHostView} from "@expo/ui";
 import {parseDayKey} from "@/Features/Nutration/domain/usecases/NutritionUtils";
+import {useFocusEffect} from "expo-router";
 
 export default function MealLogScreen() {
     const {
         entries, getEntryProgress, dayStatuses,
-        selectedDate, setSelectedDate, selectedEntries,
+        selectedDate, setSelectedDate, selectedEntries, removeMeal
     } = useNutrition();
     const [isPresented, setIsPresented] = useState(false);
-    const [isFiltered, setIsFiltered] = useState(false);
-
+    const isFiltered = selectedDate !== null;
     const filteredEntries = isFiltered ? selectedEntries : entries;
+
+    useFocusEffect(
+        useCallback(() => {
+            setSelectedDate(null);
+        }, [setSelectedDate])
+    );
 
     const handleSelectDay = (date: string) => {
         setSelectedDate(date);
-        setIsFiltered(true);
         setIsPresented(false);
     };
 
     const clearFilter = () => {
-        setIsFiltered(false);
         setSelectedDate(null);
     };
 
@@ -65,7 +69,9 @@ export default function MealLogScreen() {
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
                     <MealItem
+                        onDelete={() => removeMeal(item.id)}
                         item={item}
+                        isFiltered={isFiltered}
                         progress={getEntryProgress(item)}
                     />
                 )}

@@ -16,7 +16,7 @@ export function AccentButton({label, onPress, disabled, loading, icon, className
             onPress={onPress}
             disabled={disabled}
             aria-label={"Save"}
-            className={`rounded-2xl p-4
+            className={`rounded-2xl p-4 justify-center
             ${disabled ? "bg-border" : "bg-primary"} ${className}`}>
             <View className={"flex-row justify-center items-center"}>
                 <Text
