@@ -3,26 +3,26 @@ import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntr
 import { Card } from "@/components/Card";
 import {AccentButton} from "@/components/AccentButton";
 import {Colors} from "@/styles/Colors";
-import {Alert, useColorScheme} from "react-native";
+import {Alert, useColorScheme, View} from "react-native";
 import {MealInput} from "@/Features/Nutration/domain/entities/NutritionLog";
+import {Host, Picker} from "@expo/ui";
 
 type props = {
     addMeal: (meal: MealInput) => Promise<boolean>,
 }
-
 export default function MealEntryCard({addMeal}:props){
     const [calories, setCalories] = useState("");
     const [proteins, setProteins] = useState("");
     const [carbs, setCarbs] = useState("");
     const [fats, setFats] = useState("");
-    const [name, setName] = useState("");
+    const [name, setName] = useState("Breakfast");
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
 
     const  saveMeal = async () => {
         const saved = await addMeal({
             calories: Number(calories),
-            name: "test",
+            name: name,
             proteins: Number(proteins),
             carbs: Number(carbs),
             fats: Number(fats)
@@ -36,11 +36,12 @@ export default function MealEntryCard({addMeal}:props){
         setProteins("");
         setCarbs("");
         setFats("");
-        setName("");
+        setName("Breakfast");
 
     }
 
-    const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "" || name.trim() !== "";
+    const isDisabled = calories === "" || proteins === "" || carbs === "" || fats === "" || name.trim() === "";
+    const SelectorOptions = ["Breakfast", "Lunch", "Dinner", "Snack","Dessert"];
 
     return(
         <Card Width="short">
@@ -72,12 +73,31 @@ export default function MealEntryCard({addMeal}:props){
                 color={"#9b3b4f"}
                 icon={"fast-food"}
             />
-            <AccentButton
-                onPress={saveMeal}
-                disabled={isDisabled}
-                aria-label={"Add Meal"}
-                label={"Add Meal"}
-            />
+            <View className={"flex-row h-auto gap-2 w-full"}>
+                <View className={"rounded-2xl border-2 items-center justify-center border-border text-muted font-semibold"}>
+                    <Host matchContents={{ vertical: true, horizontal: true }} style={{ width: '100%', }}>
+                        <Picker
+                            selectedValue={name}
+                            onValueChange={setName}
+                        >
+                            {SelectorOptions.map((option, index) => (
+                                <Picker.Item
+                                    key={index}
+                                    label={option}
+                                    value={option}
+                                />
+                            ))}
+                        </Picker>
+                    </Host>
+                </View>
+                <AccentButton
+                    className={"flex-1"}
+                    onPress={saveMeal}
+                    disabled={isDisabled}
+                    aria-label={"Add Meal"}
+                    label={"Add Meal"}
+                />
+            </View>
         </Card>
     );
 }

@@ -5,10 +5,11 @@ type props = {
     onPress?: () => void;
     disabled?: boolean;
     loading?: boolean;
-    icon?: IoniconsIconName
+    icon?: IoniconsIconName;
+    className?: string;
 };
 
-export function AccentButton({label, onPress, disabled, loading, icon}: props) {
+export function AccentButton({label, onPress, disabled, loading, icon, className}: props) {
 
     return (
         <Pressable
@@ -16,7 +17,7 @@ export function AccentButton({label, onPress, disabled, loading, icon}: props) {
             disabled={disabled}
             aria-label={"Save"}
             className={`rounded-2xl p-4
-            ${disabled ? "bg-border" : "bg-primary"}`}>
+            ${disabled ? "bg-border" : "bg-primary"} ${className}`}>
             <View className={"flex-row justify-center items-center"}>
                 <Text
                     className={`font-bold text-xl text-center

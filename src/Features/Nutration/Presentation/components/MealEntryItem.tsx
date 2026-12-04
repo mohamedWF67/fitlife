@@ -1,5 +1,5 @@
 import {View, TextInput} from "react-native";
-import {Ionicons, type IoniconsIconName} from "@react-native-vector-icons/ionicons";
+import {Ionicons, IoniconsIconName} from "@react-native-vector-icons/ionicons";
 
 type props = {
     Title: string,
