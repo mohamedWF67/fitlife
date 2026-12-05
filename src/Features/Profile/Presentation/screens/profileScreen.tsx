@@ -7,28 +7,28 @@ import { AccentButton } from "@/components/AccentButton";
 import { Card } from "@/components/Card";
 import { useProfile } from "@/Features/Profile/Presentation/models/useProfile";
 import type { ProfileGoals } from "@/Features/Profile/Domain/entities/Profile";
-import {AlertDialog} from "@expo/ui/jetpack-compose";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
 import {Colors} from "@/styles/Colors";
+import {IoniconsIconName} from "@react-native-vector-icons/ionicons";
 
 const SafeAreaView = styled(RNSafeAreaView);
-const mode = useColorScheme() ?? "light";
-const theme = Colors[mode];
 
 type GoalKey = keyof ProfileGoals;
 
-const goalFields: { key: GoalKey, label: string, unit: string, color: string }[] = [
-    { key: "waterMl", label: "Water", unit: "ml", color: "#007AFF" },
-    { key: "calories", label: "Calories", unit: "kcal", color: theme.primary},
-    { key: "proteins", label: "Protein", unit: "g", color: "#b56e26" },
-    { key: "carbs", label: "Carbs", unit: "g", color: "#50b1a2" },
-    { key: "fats", label: "Fats", unit: "g", color: "#9b3b4f" },
+const goalFields: { key: GoalKey, label: string, unit: string, color: string, icon: IoniconsIconName }[] = [
+    { key: "waterMl", label: "Water", unit: "ml", color: "#007AFF", icon: "water" },
+    { key: "calories", label: "Calories", unit: "kcal", color: "#5039b7", icon: "flame" },
+    { key: "proteins", label: "Protein", unit: "g", color: "#b56e26", icon: "fish" },
+    { key: "carbs", label: "Carbs", unit: "g", color: "#50b1a2", icon: "leaf" },
+    { key: "fats", label: "Fats", unit: "g", color: "#9b3b4f", icon: "fast-food" },
 ];
 
 const emptyGoals: Record<GoalKey, string> = { waterMl: "", calories: "", proteins: "", carbs: "", fats: "" };
 
 export default function ProfileScreen() {
     const { profile, email, loading, saving, error, saveProfile, signOut } = useProfile();
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
 
     const [name, setName] = useState("");
     const [goals, setGoals] = useState(emptyGoals);
@@ -96,7 +96,7 @@ export default function ProfileScreen() {
                     <AccentButton label={"logout "} icon={"exit"} onPress={logout}/>
                 </View>
                 <Card>
-                    <View className="flex-row items-center gap-2 justify-between">
+                    <View className="flex-row flex-1 items-center gap-2 justify-between">
                         {isEditingName ?
                             <TextInput className="flex-1 rounded-2xl border-2 border-border p-4 text-text-primary"
                             value={name}
@@ -115,25 +115,26 @@ export default function ProfileScreen() {
                 </Card>
 
                 <Card>
-                    <Text className="text-3xl font-bold text-text-primary mb-2">Daily goals</Text>
+                    <View className="flex-row items-center justify-between">
+                        <Text className="text-3xl font-bold text-text-primary mb-2">Daily goals</Text>
+                        <AccentButton
+                            label={saving ? "Saving…" : "Save"}
+                            disabled={loading || saving || !profile}
+                            onPress={onSave}
+                        />
+                    </View>
                     {goalFields.map(field => (
-                        <View key={field.key} className="flex-row items-center justify-between mb-2 gap-4">
-                            <MealEntryItem Title={field.label} value={goals[field.key]} onChangeText={text => {
+                        <View key={field.key} className="flex-row flex-1 items-center justify-between mb-2 gap-4">
+                            <MealEntryItem isProfile={true} icon={field.icon} Title={field.label} color={field.color} value={goals[field.key]} onChangeText={text => {
                                 setGoals(g => ({ ...g, [field.key]: text }));
                                 setSaved(false);
                             }}/>
+                            <Text className="text-muted text-xl font-semibold w-12">{field.unit}</Text>
                         </View>
                     ))}
 
                     {error && <Text className="text-red-500 mt-2">{error}</Text>}
                     {saved && !error && <Text className="text-green-500 mt-2">Saved</Text>}
-
-                    <AccentButton
-                        className="mt-4"
-                        label={saving ? "Saving…" : "Save"}
-                        disabled={loading || saving || !profile}
-                        onPress={onSave}
-                    />
                 </Card>
             </ScrollView>
             </KeyboardAvoidingView>

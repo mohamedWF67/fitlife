@@ -6,18 +6,19 @@ type props = {
     value: string,
     onChangeText: (text: string) => void,
     color?: string
-    icon?: IoniconsIconName
+    icon?: IoniconsIconName,
+    isProfile?: boolean
 }
 
-export default function MealEntryItem({Title, value, onChangeText,color = "#ff0000", icon = "fast-food"}:props){
+export default function MealEntryItem({Title, value, onChangeText,color = "#ff0000", icon = "fast-food",isProfile}:props){
     const placeholder = `Enter ${Title} Intake `;
     return(
-        <View className={"flex-row items-center"}>
+        <View className={`flex-row ${isProfile ? "flex-1" : ""} items-center`}>
             <View className={`w-14 rounded-2xl h-14 flex items-center justify-center mr-2`} style={{backgroundColor: color}}>
                 <Ionicons name={icon} size={24} color={"white"}/>
             </View>
                 <TextInput
-                    className={" flex-1 rounded-2xl border-2 border-border p-4 text-muted font-semibold items-center"}
+                    className={"flex-1 rounded-2xl border-2 border-border p-4 text-muted font-semibold items-center"}
                     placeholder={placeholder}
                     aria-label={Title}
                     keyboardType="number-pad"
