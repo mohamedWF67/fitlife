@@ -11,8 +11,11 @@ import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
 import PowerSyncProvider from "@/database/PowerSyncProvider";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 
 SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
 
 function RootNavigator() {
     const { session, isLoading } = useAuth();
@@ -31,14 +34,18 @@ function RootNavigator() {
             <WorkoutProvider key={session?.user.id ?? "signed-out"}>
                 <NutritionProvider>
                     <HydrationProvider>
-                        <StatusBar style="dark" />
-                        <GestureHandlerRootView style={{ flex: 1 }}>
-                        <Stack screenOptions={{
-                            headerShown: false,
-                            contentStyle: {
-                                backgroundColor: theme.background,
-                            },
-                        }}>
+                        <StatusBar
+                            style={mode === "dark" ? "light" : "dark"}
+                        />
+
+                        <Stack
+                            screenOptions={{
+                                headerShown: false,
+                                contentStyle: {
+                                    backgroundColor: theme.background,
+                                },
+                            }}
+                        >
                             <Stack.Protected guard={!!session}>
                                 <Stack.Screen name="(tabs)" />
                             </Stack.Protected>
@@ -47,7 +54,6 @@ function RootNavigator() {
                                 <Stack.Screen name="(auth)" />
                             </Stack.Protected>
                         </Stack>
-                        </GestureHandlerRootView>
                     </HydrationProvider>
                 </NutritionProvider>
             </WorkoutProvider>
@@ -55,11 +61,14 @@ function RootNavigator() {
     );
 }
 
-// Auth wraps everything, so every feature provider (and every tab) can call useAuth().
 export default function RootLayout() {
     return (
-        <AuthProvider>
-            <RootNavigator />
-        </AuthProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                    <RootNavigator />
+                </AuthProvider>
+            </QueryClientProvider>
+        </GestureHandlerRootView>
     );
 }

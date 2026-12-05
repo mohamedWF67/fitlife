@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import type { ProgressPhoto, ProgressPhotoDay } from '../../domain/entities/ProgressPhoto';
 import { dateKey } from '../../domain/workoutUtils';
@@ -9,7 +9,8 @@ import {
   getSignedUrls
 } from "@/Features/Workouts/data/repo/LocalProgressPhotoRepo";
 import {toCompilableQuery} from "@powersync/drizzle-driver";
-import {usePowerSync, useQuery} from "@powersync/react";
+import { usePowerSync, useQuery } from "@powersync/react";
+import { useQuery as useCachedQuery } from "@tanstack/react-query";
 import {useAuth} from "@/Features/Auth/Presentation/modals/AuthProvider";
 
 export type CarouselPhoto = ProgressPhoto & { date: string };
@@ -20,8 +21,6 @@ export const useProgressPhotos = () => {
   const userId = session!.user.id;   // only used on the photos screen, which needs sign-in
 
   const [error, setError] = useState('');
-  const [urls, setUrls] = useState<Record<string, string>>({});
-
   // Live list of photo rows from the local PowerSync database
   const rowsQuery = useQuery(toCompilableQuery(getPhotosQuery(db, userId)));
   const rows = rowsQuery.data;
@@ -30,30 +29,48 @@ export const useProgressPhotos = () => {
   const pathsKey = rows.map(row => row.storage_path).join('|');
 
   // One flat, date-ordered list for the carousel; days can hold several photos.
-  useEffect(() => {
-    let cancelled = false;
-    const paths = pathsKey ? pathsKey.split('|') : [];
+  const paths = useMemo(
+      () => [...new Set(rows.map(row => row.storage_path))].sort(),
+      [rows]
+  );
 
-    getSignedUrls(paths)
-        .then(map => { if (!cancelled) setUrls(map); })
-        .catch(() => { if (!cancelled) setError("Couldn't load your photos. Check your connection."); });
+  const urlsQuery = useCachedQuery({
+    queryKey: ["progress-photo-urls", userId, paths],
+    queryFn: () => getSignedUrls(paths),
+    enabled: paths.length > 0,
 
-    return () => { cancelled = true; };
-  }, [pathsKey]);
+    placeholderData: (previousData, previousQuery) =>
+        previousQuery?.queryKey[1] === userId
+            ? previousData
+            : undefined,
+
+    staleTime: 1000 * 60 * 30,
+    gcTime: 1000 * 60 * 60,
+    refetchInterval: 1000 * 60 * 30,
+  });
+  const EMPTY_URLS: Record<string, string> = {};
+  const urls = urlsQuery.data ?? EMPTY_URLS;
 
   const photos = useMemo<CarouselPhoto[]>(
       () => rows
           .filter(row => urls[row.storage_path])
           .map(row => {
             const d = new Date(row.taken_at);
+
             return {
               id: row.id,
               date: dateKey(d),
-              time: d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0'),
-              source: { uri: urls[row.storage_path] },
+              time: d.toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              source: {
+                uri: urls[row.storage_path],
+                cacheKey: `${userId}:${row.storage_path}`,
+              },
             };
           }),
-      [rows, urls]
+      [rows, urls, userId]
   );
 
   const days = useMemo<ProgressPhotoDay[]>(() => {
@@ -92,5 +109,13 @@ export const useProgressPhotos = () => {
     }
   };
 
-  return { days, photos, error, loading: rowsQuery.isLoading, removePhoto, takePhoto };
+
+  return {
+    days,
+    photos,
+    error: error || urlsQuery.error?.message || "",
+    loading: rowsQuery.isLoading || urlsQuery.isLoading,
+    removePhoto,
+    takePhoto,
+  };
 };

@@ -1,10 +1,12 @@
 // A bundled mock image (require result) or a photo taken on the device.
+import {ImageSource} from "expo-image";
+
 export type PhotoSource = number | { uri: string };
 
 export interface ProgressPhoto {
   id: string;
   time: string;
-  source: PhotoSource;
+  source: ImageSource;
 }
 
 export interface ProgressPhotoDay {

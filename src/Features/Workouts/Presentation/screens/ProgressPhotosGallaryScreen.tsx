@@ -1,9 +1,10 @@
 import {
-    Image,
+    ActivityIndicator,
     Pressable,
     SectionList, Text,
     useWindowDimensions, View,
 } from "react-native";
+import { Image } from "expo-image";
 import {useProgressPhotos} from "@/Features/Workouts/Presentation/models/useProgressPhotos";
 import GlobalGradientBackground from "@/components/GlobalGradientBackground";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -34,7 +35,8 @@ export default function ProgressPhotosScreen() {
             ),
         }));
     }, [days]);
-    const {width} = useWindowDimensions();
+
+    const { width } = useWindowDimensions();
     const [isPresented, setIsPresented] = useState(false);
     const [selectedImage, setSelectedImage] = useState<ProgressPhoto>();
 
@@ -52,7 +54,7 @@ export default function ProgressPhotosScreen() {
         console.log("Selected image:", selectedImage);
     };
 
-    return (<View className="flex-1 justify-center flex-row bg-[#18152b]">
+    return (<View className="flex-1 justify-center flex-row bg-background">
             <GlobalGradientBackground/>
             <SafeAreaView className="flex-1 w-full justify-center">
                 <SectionList
@@ -62,7 +64,7 @@ export default function ProgressPhotosScreen() {
                     contentContainerStyle={{ padding: PADDING,flexGrow: 1  }}
                     keyExtractor={(row) => row.map(photo => photo.id).join("-")}
                     renderSectionHeader={({ section }) => (
-                        <View className="flex-row p-4 rounded-3xl justify-between items-center mb-3 bg-surface-background">
+                        <View className="flex-row p-4 rounded-xl justify-between items-center mb-3 bg-surface-background">
                             <Text className="text-lg font-bold text-text-primary">
                                 {section.title}
                             </Text>
@@ -86,10 +88,16 @@ export default function ProgressPhotosScreen() {
                                 >
                                     <Image
                                         source={photo.source}
-                                        className="w-full h-full"
-                                        resizeMode="cover"
+                                        style={{
+                                            width: itemSize,
+                                            height: itemSize,
+                                            borderRadius: 12,
+                                        }}
+                                        contentFit="cover"
+                                        cachePolicy="memory-disk"
+                                        transition={200}
                                     />
-
+                                    {photo.source && <ActivityIndicator />}
                                     <View className="absolute bottom-0 w-full bg-black/40 p-1">
                                         <Text className="text-white text-center text-xs">
                                             {photo.time}
@@ -114,18 +122,31 @@ export default function ProgressPhotosScreen() {
                 />
                 <BottomSheet
                     isPresented={isPresented}
+                    shouldDismissOnBackPress={true}
                     onDismiss={() => setIsPresented(false)}
                     snapPoints={["half", "full"]}>
                     <RNHostView>
-                        <View className="flex-1 items-center justify-center p-4">
+                        <View className="flex-1 items-center gap-2">
                             <Image
                                 source={selectedImage?.source}
-                                onLoadStart={() => console.log("Image loading started")}
-                                onLoad={() => console.log("Image loaded")}
-                                className="w-full h-full p-4"
-                                resizeMode="contain"
+                                style={{
+                                    width: "100%",
+                                    flex: 1,
+                                    borderRadius: 24,
+                                }}
+                                contentFit="contain"
+                                cachePolicy="memory-disk"
+                                key={selectedImage?.id}
+                                transition={0}
+                                allowDownscaling={false}
+                                enforceEarlyResizing={false}
                             />
-                            <AccentButton className={"w-full"} label={"Delete "} icon={"trash-bin"} onPress={() => deleteImage(selectedImage?.id ?? "")}/>
+                            <AccentButton
+                                className="w-full"
+                                label="Delete"
+                                icon="trash-bin"
+                                onPress={() => deleteImage(selectedImage?.id ?? "")}
+                            />
                         </View>
                     </RNHostView>
                 </BottomSheet>
