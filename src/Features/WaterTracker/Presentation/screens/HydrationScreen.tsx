@@ -34,7 +34,6 @@ export default function HydrationScreen() {
     const isSelectedToday = selectedDate === null || isTodayKey(selectedDate);
     const isFiltered = selectedDate !== null && !isSelectedToday;
     const filteredEntries = isFiltered ? selectedEntries : entries;
-    const isEntriesEmpty = filteredEntries.length === 0;
 
     // Back to today whenever the screen is opened again
     useFocusEffect(
@@ -56,8 +55,9 @@ export default function HydrationScreen() {
                 className="flex-1 max-w-160 w-full"
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
-                { !isEntriesEmpty ?
                     <FlatList
+                        className="flex-1"
+                        contentContainerStyle={{ flexGrow: 1 }}
                         data={filteredEntries} keyExtractor={(item) => item.id} renderItem={({item}) =>
                         <View className="mb-2">
                             <HydrationEntryItem
@@ -65,15 +65,20 @@ export default function HydrationScreen() {
                                 key={item.id} id={item.id} amount={item.amountMl} time={item.time}
                                 removeWater={() => removeWater(item.id)} />
                         </View>
-                    }/>
-                    :
-                    <View className={"flex-1 items-center"}>
-                    <Ionicons name={"water-outline"} size={36} color={"gray"}/>
-                    <Text className="flex-1 text-3xl font-bold text-center text-gray-500 mt-4">
-                        Start drinking water!
-                    </Text>
-                    </View>
-                }
+                    }
+                        ListEmptyComponent={
+                            <View className="flex-1 items-center justify-center">
+                                <Ionicons
+                                    name="water"
+                                    size={36}
+                                    color="gray"
+                                />
+                                <Text className="text-3xl font-bold text-muted mt-4">
+                                    Start drinking water!
+                                </Text>
+                            </View>
+                        }
+                    />
             <View className="pt-3 pb-3">
                 <HydrationProgress selectedDate={selectedDate} setSelectedDate={setSelectedDate} selectedEntries={selectedEntries} dayStatuses={dayStatuses} cups={cups} entries={filteredEntries} removeLastWater={() => removeLastWater()} addWater={addWater} loading={loading} total={total} progress={progress} goal={goal} />
             </View>
