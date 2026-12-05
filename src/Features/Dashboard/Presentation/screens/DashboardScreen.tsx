@@ -5,6 +5,8 @@ import GlobalGradientBackground from "@/components/GlobalGradientBackground";
 import DashboardCard from "@/Features/Dashboard/Presentation/components/DashboardCard";
 import {useDashboard} from "@/Features/Dashboard/Presentation/models/useDashboard";
 import {supabase} from "@/services/supabase";
+import {formatMonthDate} from "@/utils/dates";
+import {AccentButton} from "@/components/AccentButton";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -22,23 +24,19 @@ export default function DashboardScreen() {
         <GlobalGradientBackground/>
         <SafeAreaView className="flex-1">
             <ScrollView contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
-                <View className="pt-3 pb-1">
-                    <Text className="text-white text-4xl font-extrabold">Today</Text>
-                    <Text className="text-gray-500">{today}</Text>
-                    <Pressable
-                        className="bg-amber-600 rounded-md p-2"
-                        onPress={() => supabase.auth.signOut()} >
-                        <Text>
-                            Sign-out
-                        </Text>
-                    </Pressable>
-                    <Pressable
-                        className="bg-green-500 rounded-md p-2"
-                        onPress={() => console.log(supabase.auth.getSession())} >
-                        <Text>
-                            get-out
-                        </Text>
-                    </Pressable>
+                <View className="pt-2">
+                    <View className="flex-row items-center gap-2 justify-between">
+                        <View className="flex-1 ">
+                            <Text className="text-white text-4xl font-extrabold">
+                                {today.getDay()}
+                                <Text className="text-gray-500 text-xl pl-1">
+                                    {formatMonthDate(today)}
+                                </Text>
+                            </Text>
+                        </View>
+                        <AccentButton onPress={() => supabase.auth.signOut()} label={"test"}>
+                        </AccentButton>
+                    </View>
                 </View>
 
                 <DashboardCard

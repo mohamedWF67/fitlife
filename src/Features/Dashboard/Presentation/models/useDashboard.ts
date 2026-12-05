@@ -3,6 +3,7 @@ import {useHydration} from "@/Features/WaterTracker/Presentation/models/useHydra
 import {useSleep} from "@/Features/Sleep/Presentation/models/useSleep";
 import {useWorkouts} from "@/Features/Workouts/Presentation/models/WorkoutProvider";
 import {dateKey, sessionStats, weekDates} from "@/Features/Workouts/domain/workoutUtils";
+import {formatShortDate} from "@/utils/dates";
 
 export const useDashboard = () => {
     const nutrition = useNutrition();
@@ -22,7 +23,7 @@ export const useDashboard = () => {
         progress: Math.min(weeklySessions.length / goal, 1),
     };
 
-    const today = new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"});
+    const today = new Date();
 
     return {today, workouts, nutrition, hydration, sleep};
 };

@@ -21,3 +21,17 @@ export const formatDate = (date: Date | string): string => {
         year: "numeric",
     });
 };
+
+export const formatShortDate = (date: Date | string): string => {
+    return new Date(date).toLocaleDateString("en-US", {
+        day: "numeric",
+        weekday: "short",
+        month: "short",
+    });
+};
+
+export const formatMonthDate = (date: Date | string): string => {
+    return new Date(date).toLocaleDateString("en-US", {
+        month: "short",
+    });
+};

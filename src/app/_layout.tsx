@@ -12,6 +12,7 @@ import {useColorScheme} from "react-native";
 import PowerSyncProvider from "@/database/PowerSyncProvider";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import ProfileProvider from "@/Features/Profile/Presentation/models/ProfileProvider";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,26 +35,28 @@ function RootNavigator() {
             <WorkoutProvider key={session?.user.id ?? "signed-out"}>
                 <NutritionProvider>
                     <HydrationProvider>
-                        <StatusBar
-                            style={mode === "dark" ? "light" : "dark"}
-                        />
+                        <ProfileProvider>
+                            <StatusBar
+                                style={mode === "dark" ? "light" : "dark"}
+                            />
 
-                        <Stack
-                            screenOptions={{
-                                headerShown: false,
-                                contentStyle: {
-                                    backgroundColor: theme.background,
-                                },
-                            }}
-                        >
-                            <Stack.Protected guard={!!session}>
-                                <Stack.Screen name="(tabs)" />
-                            </Stack.Protected>
+                            <Stack
+                                screenOptions={{
+                                    headerShown: false,
+                                    contentStyle: {
+                                        backgroundColor: theme.background,
+                                    },
+                                }}
+                            >
+                                <Stack.Protected guard={!!session}>
+                                    <Stack.Screen name="(tabs)" />
+                                </Stack.Protected>
 
-                            <Stack.Protected guard={!session}>
-                                <Stack.Screen name="(auth)" />
-                            </Stack.Protected>
-                        </Stack>
+                                <Stack.Protected guard={!session}>
+                                    <Stack.Screen name="(auth)" />
+                                </Stack.Protected>
+                            </Stack>
+                        </ProfileProvider>
                     </HydrationProvider>
                 </NutritionProvider>
             </WorkoutProvider>

@@ -1,7 +1,7 @@
 import {
     UpdateType,
     type CommonPowerSyncDatabase,
-    type PowerSyncBackendConnector,
+    type PowerSyncBackendConnector, CrudEntry,
 } from "@powersync/common";
 
 import { supabase } from "@/services/supabase";
@@ -56,6 +56,11 @@ export class SupabaseConnector
 
         for (const operation of transaction.crud) {
 
+            if (operation.table === "profiles") {
+                await this.uploadProfile(operation);
+                continue;
+            }
+
             const syncedTables = [
                 "hydration_entries",
                 "nutrition_entries",
@@ -107,5 +112,22 @@ export class SupabaseConnector
         }
 
         await transaction.complete();
+    }
+
+    private async uploadProfile(operation: CrudEntry): Promise<void> {
+        if (operation.id !== this.userId) {
+            throw new Error("Can't change another user's profile");
+        }
+
+        if (operation.op !== UpdateType.PATCH) {
+            throw new Error("Profiles can only be updated");
+        }
+
+        const { error } = await supabase
+            .from("profiles")
+            .update(operation.opData ?? {})
+            .eq("id", this.userId);
+
+        if (error) throw error;
     }
 }
