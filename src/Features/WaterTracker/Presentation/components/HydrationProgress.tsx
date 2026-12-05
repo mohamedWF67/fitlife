@@ -1,21 +1,56 @@
 import { Pressable, Text, View} from "react-native";
-import {Host, Button, Picker, Row, Spacer} from '@expo/ui';
+import {Host, Button, Picker, Row, Spacer, BottomSheet, RNHostView} from '@expo/ui';
 import {useState} from "react";
 import Animated, { FadeIn,} from "react-native-reanimated";
 import {TextInput} from "react-native"
 import {Card} from "@/components/Card";
+import {parseDayKey} from "@/Features/Nutration/domain/usecases/NutritionUtils";
+import {DayStatus} from "@/Features/Nutration/domain/entities/NutritionLog";
+import {formatDayLabel, isTodayKey} from "@/utils/dates";
+import {AccentButton} from "@/components/AccentButton";
+import NutritionCalendar from "@/Features/Nutration/Presentation/components/NutritionCalender";
 
-type props = {total: number,cups: number, goal: number, progress: number, addWater: (amount: number) => void, loading?: boolean, removeLastWater: () => void, entries: any[]}
+type props = {
+    total: number,
+    cups: number,
+    goal: number,
+    progress: number,
+    addWater: (amount: number) => void,
+    loading?: boolean,
+    removeLastWater: () => void,
+    entries: any[],
+    selectedDate: string | null,
+    setSelectedDate: (date: string | null) => void,
+    selectedEntries: any[],
+    dayStatuses: DayStatus[],
+}
 const QuickAmounts = [250,500,750];
-export default function HydrationProgress({total,cups, goal, progress, loading, addWater,removeLastWater,entries}: props) {
+export default function HydrationProgress({total,cups, goal, progress, addWater,removeLastWater,entries,dayStatuses, selectedDate, setSelectedDate}: props) {
     const [quickAmount, setQuickAmount] = useState<number | "Custom">(QuickAmounts[0]);
     const [customAmount, setCustomAmount] = useState("");
     const isCustomAmount = quickAmount === "Custom";
     const remainingAmount = Math.max(goal - total,0);
     const isGoalReached = progress < 1;
 
+    const [isPresented, setIsPresented] = useState(false);
+    const isSelectedToday = selectedDate === null || isTodayKey(selectedDate);
+    const isFiltered = selectedDate !== null && !isSelectedToday;
+
+    const handleSelectDay = (date: string) => {
+        setSelectedDate(date);
+        setIsPresented(false);
+    };
+
+    const clearFilter = () => setSelectedDate(null);
+    const filterLabel = formatDayLabel(selectedDate ? parseDayKey(selectedDate) : new Date());
+
     return(
         <Card>
+            <View className={"flex-row justify-between gap-2"}>
+                <AccentButton className={"flex-1"} label={filterLabel} onPress={() => setIsPresented(true)}/>
+                {isFiltered && <AccentButton icon={"calendar-number-outline"} onPress={() => clearFilter()}/> }
+            </View>
+            { !isFiltered && <>
             <View className={"flex-row justify-between"}>
                 <View>
                     <Animated.Text
@@ -29,7 +64,7 @@ export default function HydrationProgress({total,cups, goal, progress, loading, 
                         entering={FadeIn.duration(100)}>{goal}
                     </Animated.Text>
                     </Pressable>
-                    </View>
+                </View>
                 <View>
                     <Pressable onLongPress={() => console.log("Long press")}>
                         {isGoalReached ?
@@ -54,7 +89,7 @@ export default function HydrationProgress({total,cups, goal, progress, loading, 
                     </Animated.Text>
                 </View>
             </View>
-            <Host matchContents={{ vertical: true}} style={{marginTop: 10,marginBottom: 10}}>
+            <Host matchContents={{ vertical: true}}>
                 <Row>
                     <Button variant="outlined" disabled={entries.length == 0} onPress={() => removeLastWater()} label={"-"}/>
                     <Spacer flexible />
@@ -94,6 +129,22 @@ export default function HydrationProgress({total,cups, goal, progress, loading, 
                     {isGoalReached ? Math.round(progress * 100) + "% of daily goal" : "Goal reached"}
                 </Text>
             </View>
+            </>
+            }
+            <BottomSheet
+                isPresented={isPresented}
+                onDismiss={() => setIsPresented(false)}
+                snapPoints={["half", "full"]}>
+                <RNHostView>
+                    <View className="flex-1">
+                        <NutritionCalendar
+                            days={dayStatuses}
+                            selectedDate={selectedDate}
+                            onSelectDay={handleSelectDay}
+                        />
+                    </View>
+                </RNHostView>
+            </BottomSheet>
         </Card>
     )
 }

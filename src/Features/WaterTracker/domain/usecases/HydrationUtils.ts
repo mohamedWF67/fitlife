@@ -21,4 +21,7 @@ const todayRange = () => {
     return { start: start.toISOString(), end: end.toISOString() };
 };
 
-export { toEntry, todayRange };
+const metWaterGoal = (totalMl: number, goalMl: number): boolean =>
+    goalMl > 0 && totalMl >= goalMl;
+
+export { toEntry, todayRange, metWaterGoal };

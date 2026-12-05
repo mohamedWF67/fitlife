@@ -12,12 +12,15 @@ import {
 
 import {
     toEntry,
-    todayRange
+    todayRange,
+    metWaterGoal,
 } from "@/Features/WaterTracker/domain/usecases/HydrationUtils";
-
+import { toDayKey } from "@/utils/dates";
+import {DayStatus} from "@/Features/Nutration/domain/entities/NutritionLog";
 // Owns the hydration state. Only HydrationProvider calls this; screens use useHydration() to share one copy.
 export const useHydrationState = () => {
     const [error, setError] = useState<string | null>(null);
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);   // "YYYY-MM-DD"
     const db = usePowerSync();
     const { session } = useAuth();
 
@@ -47,6 +50,25 @@ export const useHydrationState = () => {
         .map(toEntry);
 
     const goal = goalQuery.data[0]?.goal_water_ml ?? 2500;
+
+    // One status per day that has entries
+    const dayStatuses: DayStatus[] = useMemo(() => {
+        const totals = new Map<string, number>();
+        for (const row of entriesQuery.data) {
+            const day = toDayKey(new Date(row.logged_at));
+            totals.set(day, (totals.get(day) ?? 0) + row.amount_ml);
+        }
+        return [...totals].map(([date, totalMl]) => ({ date, metGoal: metWaterGoal(totalMl, goal) }));
+    }, [entriesQuery.data, goal]);
+
+// Entries for the day picked in the calendar
+    const selectedEntries = useMemo(() => {
+        if (!selectedDate) return [];
+        return entriesQuery.data
+            .filter(row => toDayKey(new Date(row.logged_at)) === selectedDate)
+            .sort((a, b) => new Date(a.logged_at).getTime() - new Date(b.logged_at).getTime())
+            .map(toEntry);
+    }, [entriesQuery.data, selectedDate]);
 
     const loading = entriesQuery.isLoading || goalQuery.isLoading;
 
@@ -89,6 +111,8 @@ export const useHydrationState = () => {
         console.log(Date.now() + " Resetting hydration");
     }
      */
+
+
     return {
         entries,
         cups:entries.length,
@@ -97,6 +121,10 @@ export const useHydrationState = () => {
         progress,
         loading,
         error,
+        dayStatuses,
+        selectedDate,
+        setSelectedDate,
+        selectedEntries,
         addWater,
         removeWater,
         removeLastWater};

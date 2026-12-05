@@ -8,6 +8,7 @@ import NutritionCalendar from "@/Features/Nutration/Presentation/components/Nutr
 import {BottomSheet, RNHostView} from "@expo/ui";
 import {parseDayKey} from "@/Features/Nutration/domain/usecases/NutritionUtils";
 import {useFocusEffect} from "expo-router";
+import {formatDate, isTodayKey} from "@/utils/dates";
 
 export default function MealLogScreen() {
     const {
@@ -15,9 +16,9 @@ export default function MealLogScreen() {
         selectedDate, setSelectedDate, selectedEntries, removeMeal
     } = useNutrition();
     const [isPresented, setIsPresented] = useState(false);
-    const isFiltered = selectedDate !== null;
+    const isSelectedToday = selectedDate === null || isTodayKey(selectedDate);
+    const isFiltered = selectedDate !== null && !isSelectedToday;
     const filteredEntries = isFiltered ? selectedEntries : entries;
-
     useFocusEffect(
         useCallback(() => {
             setSelectedDate(null);
@@ -33,22 +34,13 @@ export default function MealLogScreen() {
         setSelectedDate(null);
     };
 
-    function formatDate(date: Date | string): string {
-        return new Date(date).toLocaleDateString("en-US", {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-        });
-    }
-
     const filterLabel = selectedDate
         ? formatDate(parseDayKey(selectedDate))
         : formatDate(new Date());
 
     return (
         <>
-            <View className={"flex-row justify-between m-4 gap-4"}>
+            <View className={"flex-row justify-between m-4 gap-2"}>
                 <AccentButton
                     className={"flex-1"}
                     label={filterLabel}
@@ -56,8 +48,7 @@ export default function MealLogScreen() {
                 />
                 {isFiltered &&
                 <AccentButton
-                    className={"flex-1"}
-                    label={"Reset Filter"}
+                    label={"Reset"}
                     onPress={clearFilter}
                 />
                 }
