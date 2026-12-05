@@ -24,6 +24,7 @@ const cardVariants = cva(
                 default: "w-full",
                 short: "w-full max-w-120",
                 long: "w-full max-w-160",
+                full: "w-full h-full",
             },
             itemsPosition: {
                 column: "flex-col",

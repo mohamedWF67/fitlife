@@ -22,7 +22,7 @@ export default function MealItem({item,progress,onDelete,isFiltered}:props) {
                 <Text className={"text-text-primary text-xl font-bold"}>{item.name}</Text>
                 <Text className={"text-muted text-xl"}>{`${hours12}:${formattedMin} ${ampm}`}</Text>
             </View>
-            <View className={"flex flex-row w-full justify-between"}>
+            <View className={"flex flex-row w-full justify-between flex-wrap"}>
                 <AttribuiteItem color={"#b56e26"} name={"Calories"} progress={progress.calories} item={item.calories}/>
                 <AttribuiteItem color={"#b56e26"} name={"Proteins"} progress={progress.proteins} item={item.proteins}/>
                 <AttribuiteItem color={"#50b1a2"} name={"Carbs"} progress={progress.carbs} item={item.carbs}/>
