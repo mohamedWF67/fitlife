@@ -9,8 +9,14 @@ import HydrationProvider from '@/Features/WaterTracker/Presentation/models/Hydra
 import {useEffect} from "react";
 import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
+import PowerSyncProvider from "@/database/PowerSyncProvider";
+import {GestureHandlerRootView} from "react-native-gesture-handler";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import ProfileProvider from "@/Features/Profile/Presentation/models/ProfileProvider";
 
 SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
 
 function RootNavigator() {
     const { session, isLoading } = useAuth();
@@ -18,40 +24,54 @@ function RootNavigator() {
     const theme = Colors[mode];
 
     useEffect(() => {
-        if (!isLoading) SplashScreen.hideAsync().catch(() => {});
+        if (!isLoading)
+            SplashScreen.hideAsync().catch(() => {});
     }, [isLoading]);
 
     if (isLoading) return null;
 
     return (
-        // Keyed by user id so feature state resets when a different user signs in
-        <WorkoutProvider key={session?.user.id ?? "signed-out"}>
-            <NutritionProvider>
-                <HydrationProvider>
-                    <StatusBar style="dark" />
-                    <Stack screenOptions={{ headerShown: false,
-                        contentStyle: {
-                            backgroundColor: theme.background,
-                        },
-                    }}>
-                        <Stack.Protected guard={!!session}>
-                            <Stack.Screen name="(tabs)" />
-                        </Stack.Protected>
-                        <Stack.Protected guard={!session}>
-                            <Stack.Screen name="(auth)" />
-                        </Stack.Protected>
-                    </Stack>
-                </HydrationProvider>
-            </NutritionProvider>
-        </WorkoutProvider>
+        <PowerSyncProvider>
+            <WorkoutProvider key={session?.user.id ?? "signed-out"}>
+                <NutritionProvider>
+                    <HydrationProvider>
+                        <ProfileProvider>
+                            <StatusBar
+                                style={mode === "dark" ? "light" : "dark"}
+                            />
+
+                            <Stack
+                                screenOptions={{
+                                    headerShown: false,
+                                    contentStyle: {
+                                        backgroundColor: theme.background,
+                                    },
+                                }}
+                            >
+                                <Stack.Protected guard={!!session}>
+                                    <Stack.Screen name="(tabs)" />
+                                </Stack.Protected>
+
+                                <Stack.Protected guard={!session}>
+                                    <Stack.Screen name="(auth)" />
+                                </Stack.Protected>
+                            </Stack>
+                        </ProfileProvider>
+                    </HydrationProvider>
+                </NutritionProvider>
+            </WorkoutProvider>
+        </PowerSyncProvider>
     );
 }
 
-// Auth wraps everything, so every feature provider (and every tab) can call useAuth().
 export default function RootLayout() {
     return (
-        <AuthProvider>
-            <RootNavigator />
-        </AuthProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                    <RootNavigator />
+                </AuthProvider>
+            </QueryClientProvider>
+        </GestureHandlerRootView>
     );
 }

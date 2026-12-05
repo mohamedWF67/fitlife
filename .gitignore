@@ -18,6 +18,7 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 *.env
+package-lock.json
 
 # Metro
 .metro-health-check*
@@ -43,3 +44,4 @@ example
 # generated native folders
 /ios
 /android
+/public/@powersync/

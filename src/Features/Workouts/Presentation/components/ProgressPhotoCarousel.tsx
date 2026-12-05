@@ -15,13 +15,12 @@ export default function ProgressPhotoCarousel() {
   const current = photos[shown];
 
   useEffect(() => {
-    // A new photo is always today's, so it lands at the end: scroll to it.
     if (photos.length > previousCount.current) listRef.current?.scrollToEnd({ animated: true });
     previousCount.current = photos.length;
   }, [photos.length]);
 
   return (
-    <View className="p-5 gap-3 rounded-3xl bg-[#26263b]">
+    <View className="p-5 gap-3 rounded-3xl bg-[#26263b] flex-1">
       <View>
         <Text className="text-white text-2xl font-bold">Progress Photos</Text>
         <Text className="text-gray-500 font-semibold">{"See how far you've come"}</Text>
@@ -53,6 +52,7 @@ export default function ProgressPhotoCarousel() {
       </>}
 
       {!!error && <Text accessibilityRole="alert" className="text-red-400">{error}</Text>}
+      <View className={"flex-1"}/>
       <View className="flex-row gap-3">
         <Pressable accessibilityRole="button" disabled={!current} onPress={() => current && removePhoto(current.id)}
           className={`flex-1 rounded-2xl p-4 bg-[#303049] active:opacity-50 ${current ? '' : 'opacity-50'}`}>

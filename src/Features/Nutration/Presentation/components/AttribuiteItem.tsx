@@ -11,7 +11,7 @@ export default function AttribuiteItem({item,progress,name}:props) {
     const progressPercent = `${progress * 100}%`;
 
     return(
-        <View className={"flex flex-col w-24 justify-center items-center"}>
+        <View className={"flex flex-col w-auto justify-center items-center"}>
             <Text className={"text-text-primary text-xl font-bold text-center"}>
                 {name}
             </Text>

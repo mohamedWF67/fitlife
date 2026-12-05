@@ -1,5 +1,5 @@
 import {View, TextInput} from "react-native";
-import {Ionicons, type IoniconsIconName} from "@react-native-vector-icons/ionicons";
+import {Ionicons, IoniconsIconName} from "@react-native-vector-icons/ionicons";
 
 type props = {
     Title: string,
@@ -19,6 +19,7 @@ export default function MealEntryItem({Title, value, onChangeText,color = "#ff00
                 <TextInput
                     className={" flex-1 rounded-2xl border-2 border-border p-4 text-muted font-semibold items-center"}
                     placeholder={placeholder}
+                    aria-label={Title}
                     keyboardType="number-pad"
                     inputMode={"numeric"}
                     value={value}
