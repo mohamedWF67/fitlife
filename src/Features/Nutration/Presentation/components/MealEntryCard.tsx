@@ -18,6 +18,7 @@ export default function MealEntryCard({addMeal}:props){
     const [carbs, setCarbs] = useState("");
     const [fats, setFats] = useState("");
     const [name, setName] = useState("Breakfast");
+    const [isOpen, setIsOpen] = useState(false);
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
 
@@ -56,36 +57,40 @@ export default function MealEntryCard({addMeal}:props){
 
     return(
         <Card Width="short">
-            {isEmpty && <MealScanPanel onUse={fillFromScan}/>}
+            {isEmpty && <MealScanPanel onUse={fillFromScan} setIsOpen={setIsOpen} isOpen={isOpen}/>}
 
-            <MealEntryItem
-                Title={"Calories"}
-                value={calories}
-                onChangeText={setCalories}
-                color={theme.primary}
-                icon={"flame"}
-            />
-            <MealEntryItem
+            {!isOpen &&
+                <>
+                <MealEntryItem
+                    Title={"Calories"}
+                    value={calories}
+                    onChangeText={setCalories}
+                    color={theme.primary}
+                    icon={"flame"}
+                />
+                <MealEntryItem
                 Title={"Proteins"}
                 value={proteins}
                 onChangeText={setProteins}
                 color={"#b56e26"}
                 icon={"fish"}
-            />
-            <MealEntryItem
-                Title={"Carbs"}
-                value={carbs}
-                onChangeText={setCarbs}
-                color={"#50b1a2"}
-                icon={"leaf"}
-            />
-            <MealEntryItem
-                Title={"Fats"}
-                value={fats}
-                onChangeText={setFats}
-                color={"#9b3b4f"}
-                icon={"fast-food"}
-            />
+                />
+                <MealEntryItem
+                    Title={"Carbs"}
+                    value={carbs}
+                    onChangeText={setCarbs}
+                    color={"#50b1a2"}
+                    icon={"leaf"}
+                />
+                <MealEntryItem
+                    Title={"Fats"}
+                    value={fats}
+                    onChangeText={setFats}
+                    color={"#9b3b4f"}
+                    icon={"fast-food"}
+                />
+            </>}
+
             <View className={"flex-row h-auto gap-2 w-full"}>
                 <View className={"rounded-2xl border-2 items-center justify-center border-border text-muted font-semibold"}>
                     <Host matchContents={{ vertical: true, horizontal: true }} style={{ width: '100%', }}>
