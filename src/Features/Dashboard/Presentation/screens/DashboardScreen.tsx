@@ -8,6 +8,7 @@ import {supabase} from "@/services/supabase";
 import {formatMonthDate} from "@/utils/dates";
 import {AccentButton} from "@/components/AccentButton";
 import {useProfile} from "@/Features/Profile/Presentation/models/useProfile";
+import {router} from "expo-router";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -42,7 +43,7 @@ export default function DashboardScreen() {
                                 </Text>
                             </Text>
                         </View>
-                        <AccentButton onPress={() => supabase.auth.signOut()} label={"test"}>
+                        <AccentButton onPress={() => router.push("/(tabs)/profile")} label={"Profile "} icon={"person"}>
                         </AccentButton>
                     </View>
                 </View>
