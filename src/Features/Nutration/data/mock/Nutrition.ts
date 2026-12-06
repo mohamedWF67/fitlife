@@ -11,6 +11,7 @@ export const Nutrition: NutritionLog = {
             entries: [
                 {
                     id: "1",
+                    name: "Breakfast",
                     time: "08:06",
                     proteins: 22,
                     fats: 14,
@@ -19,6 +20,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "2",
+                    name: "Breakfast",
                     time: "12:32",
                     proteins: 38,
                     fats: 18,
@@ -27,6 +29,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "3",
+                    name: "Breakfast",
                     time: "16:15",
                     proteins: 15,
                     fats: 8,
@@ -35,6 +38,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "4",
+                    name: "Breakfast",
                     time: "20:45",
                     proteins: 40,
                     fats: 22,
@@ -52,6 +56,7 @@ export const Nutrition: NutritionLog = {
             entries: [
                 {
                     id: "1",
+                    name: "Breakfast",
                     time: "08:06",
                     proteins: 22,
                     fats: 14,
@@ -60,6 +65,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "2",
+                    name: "Breakfast",
                     time: "12:32",
                     proteins: 38,
                     fats: 18,
@@ -68,6 +74,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "3",
+                    name: "Breakfast",
                     time: "16:15",
                     proteins: 15,
                     fats: 8,
@@ -76,6 +83,7 @@ export const Nutrition: NutritionLog = {
                 },
                 {
                     id: "4",
+                    name: "Breakfast",
                     time: "20:45",
                     proteins: 40,
                     fats: 22,

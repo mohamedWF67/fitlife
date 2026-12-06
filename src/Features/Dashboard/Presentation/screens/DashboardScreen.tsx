@@ -30,7 +30,7 @@ export default function DashboardScreen() {
                     <View className="flex-row items-center justify-between">
                         <View className="flex-1 ">
                             <Text className="text-white text-4xl font-extrabold">
-                                {today.getDay()}
+                                {today.toLocaleDateString("en-US", {day: "numeric"})}
                                 <Text className="text-gray-500 text-xl pl-1">
                                     {formatMonthDate(today)}
                                 </Text>

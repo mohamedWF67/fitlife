@@ -43,7 +43,14 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Allow FitLife to use your camera to take progress photos."
+          "cameraPermission": "Allow FitLife to use your camera to take progress photos and scan meals, product labels and barcodes."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FitLife to use your camera to take progress photos and scan meals, product labels and barcodes.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-status-bar",

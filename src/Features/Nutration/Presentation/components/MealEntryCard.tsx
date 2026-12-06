@@ -6,6 +6,8 @@ import {Colors} from "@/styles/Colors";
 import {Alert, useColorScheme, View} from "react-native";
 import {MealInput} from "@/Features/Nutration/domain/entities/NutritionLog";
 import {Host, Picker} from "@expo/ui";
+import {MealMacros} from "@/Features/Nutration/domain/entities/NutritionScan";
+import MealScanPanel from "@/Features/Nutration/Presentation/components/MealScanPanel";
 
 type props = {
     addMeal: (meal: MealInput) => Promise<boolean>,
@@ -19,6 +21,15 @@ export default function MealEntryCard({addMeal}:props){
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
 
+    const isEmpty = calories === "" && proteins === "" && carbs === "" && fats === "";
+
+    // Fill the four number fields from a scan; the meal type picker is left as chosen
+    const fillFromScan = (macros: MealMacros) => {
+        setCalories(String(macros.calories));
+        setProteins(String(macros.proteins));
+        setCarbs(String(macros.carbs));
+        setFats(String(macros.fats));
+    };
     const  saveMeal = async () => {
         const saved = await addMeal({
             calories: Number(calories),
@@ -45,6 +56,8 @@ export default function MealEntryCard({addMeal}:props){
 
     return(
         <Card Width="short">
+            {isEmpty && <MealScanPanel onUse={fillFromScan}/>}
+
             <MealEntryItem
                 Title={"Calories"}
                 value={calories}
@@ -78,8 +91,7 @@ export default function MealEntryCard({addMeal}:props){
                     <Host matchContents={{ vertical: true, horizontal: true }} style={{ width: '100%', }}>
                         <Picker
                             selectedValue={name}
-                            onValueChange={setName}
-                        >
+                            onValueChange={setName}>
                             {SelectorOptions.map((option, index) => (
                                 <Picker.Item
                                     key={index}
