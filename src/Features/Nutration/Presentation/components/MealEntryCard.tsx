@@ -30,6 +30,7 @@ export default function MealEntryCard({addMeal}:props){
         setProteins(String(macros.proteins));
         setCarbs(String(macros.carbs));
         setFats(String(macros.fats));
+        setIsOpen(false);
     };
     const  saveMeal = async () => {
         const saved = await addMeal({
