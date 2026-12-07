@@ -1,47 +1,56 @@
-import {Sleep} from "@/Features/Sleep/data/mock/Sleep";
+import {usePowerSync, useQuery} from "@powersync/react";
+import {toCompilableQuery} from "@powersync/drizzle-driver";
+import {useMemo, useState} from "react";
+import {useAuth} from "@/Features/Auth/Presentation/modals/AuthProvider";
 
-const hoursOf = (date: Date) => date.getHours() + date.getMinutes() / 60;
+import {addEntry, getEntriesQuery} from "@/Features/Sleep/data/repo/LocalSleepRepo";
+import {buildChart, recentNights, toEntry, validateCycle} from "@/Features/Sleep/domain/usecases/SleepUtils";
 
-const formatHour = (hour: number) => {
-    const hours24 = (hour + 24) % 24;
-    return `${hours24 % 12 || 12} ${hours24 < 12 ? "AM" : "PM"}`;
-};
-
-const dayMonth = (date: Date) => date.toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+const CHART_NIGHTS = 7;
 
 export const useSleep = () => {
-    const nights = Sleep.map(entry => {
-        const start = new Date(entry.start);
-        const end = new Date(entry.end);
-        // hours from midnight of the wake day, so a bedtime the evening before is negative
-        const bedtime = hoursOf(start) - (start.getDate() === end.getDate() ? 0 : 24);
-        return {id: entry.id, date: end, bedtime, wake: hoursOf(end)};
-    });
+    const [error, setError] = useState<string | null>(null);
+    const db = usePowerSync();
+    const {session} = useAuth();
 
-    const axisStart = Math.floor(Math.min(...nights.map(night => night.bedtime)));
-    let axisEnd = Math.ceil(Math.max(...nights.map(night => night.wake)));
-    if ((axisEnd - axisStart) % 2 !== 0) axisEnd++;
-    const span = axisEnd - axisStart;
+    const userId = session!.user.id;
 
-    const timeLabels: string[] = [];
-    for (let hour = axisStart; hour <= axisEnd; hour += 2) timeLabels.push(formatHour(hour));
+    const entriesQuery = useQuery(
+        toCompilableQuery(getEntriesQuery(db, userId))
+    );
 
-    const bars = nights.map(night => ({
-        id: night.id,
-        day: night.date.toLocaleDateString("en", {weekday: "short"}),
-        top: (night.bedtime - axisStart) / span * 100,
-        height: (night.wake - night.bedtime) / span * 100,
-    }));
+    const entries = useMemo(() => entriesQuery.data.map(toEntry), [entriesQuery.data]);
 
-    const avg = Math.round(nights.reduce((sum, night) => sum + (night.wake - night.bedtime) * 60, 0) / nights.length);
-    const avgHours = Math.floor(avg / 60);
-    const avgMinutes = avg % 60;
+    const {bars, timeLabels, avgHours, avgMinutes, dateRange} = useMemo(
+        () => buildChart(recentNights(entries, CHART_NIGHTS)),
+        [entries]
+    );
 
-    const first = nights[0].date;
-    const last = nights[nights.length - 1].date;
-    const dateRange = first.getMonth() === last.getMonth()
-        ? `${first.getDate()}–${dayMonth(last)} ${last.getFullYear()}`
-        : `${dayMonth(first)} – ${dayMonth(last)} ${last.getFullYear()}`;
+    const addSleep = async (start: Date, end: Date): Promise<boolean> => {
+        const problem = validateCycle(start, end);
+        if (problem) {
+            setError(problem);
+            return false;
+        }
+        try {
+            await addEntry(db, userId, start, end);
+            setError(null);
+            return true;
+        } catch (e: any) {
+            setError(e.message ?? "Couldn't save that sleep cycle");
+            return false;
+        }
+    };
 
-    return {bars, timeLabels, avgHours, avgMinutes, dateRange};
+    return {
+        bars,
+        timeLabels,
+        avgHours,
+        avgMinutes,
+        dateRange,
+        entries,
+        loading: entriesQuery.isLoading,
+        error,
+        addSleep,
+    };
 };
