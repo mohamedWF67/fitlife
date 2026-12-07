@@ -64,7 +64,8 @@ export class SupabaseConnector
                 const syncedTables = [
                     "hydration_entries",
                     "nutrition_entries",
-                    "progress_photos"
+                    "progress_photos",
+                    "sleep_entries"
                 ];
 
                 if (!syncedTables.includes(operation.table)) {
