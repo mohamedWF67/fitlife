@@ -1,5 +1,15 @@
 export interface SleepEntry {
     id: string,
-    start: string, // bedtime, "YYYY-MM-DDTHH:mm"
-    end: string, // wake time, also gives the entry's date
+    start: string,
+    end: string,
 }
+
+export interface SleepChartData {
+    bars: {id: string, day: string, top: number, height: number}[],
+    timeLabels: string[],
+    avgHours: number,
+    avgMinutes: number,
+    dateRange: string,
+}
+
+export type SleepRow = { id: string; start_at: string; end_at: string };
