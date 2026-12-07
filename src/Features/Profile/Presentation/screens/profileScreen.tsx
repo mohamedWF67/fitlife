@@ -1,5 +1,6 @@
 import {Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useColorScheme, View} from "react-native";
 import { styled } from "nativewind";
+import { Stack } from "expo-router";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 import GlobalGradientBackground from "@/components/GlobalGradientBackground";
@@ -10,6 +11,7 @@ import type { ProfileGoals } from "@/Features/Profile/Domain/entities/Profile";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
 import {Colors} from "@/styles/Colors";
 import {IoniconsIconName} from "@react-native-vector-icons/ionicons";
+import {Button, Host, Text as NativeText, Row, Icon} from "@expo/ui";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -70,11 +72,11 @@ export default function ProfileScreen() {
         if (Platform.OS === "ios" || Platform.OS === "android") {
             Alert.alert("Logout", "Are you sure you want to logout?", [
                 { text: "Cancel", style: "cancel" },
-                { text: "Logout", onPress: () => console.log("logout") },
+                { text: "Logout", onPress: signOut },
             ]);
         }else {
             if (window.confirm("Are you sure you want to logout?")) {
-                console.log("logout")
+                signOut();
             }
         }
     }
@@ -86,15 +88,47 @@ export default function ProfileScreen() {
         setIsEditingName(!isEditingName);
     }
 
-    return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
+    return <KeyboardAvoidingView
+        className={"flex-1 pl-4 pt-4 pr-4 bg-background"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 92 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <Stack.Screen
+            options={{
+                title: "Profile",
+                headerShown: true,
+                headerRight: () => (
+                    <Host matchContents colorScheme={mode}>
+                        <Button
+                            variant="text"
+                            onPress={logout}>
+                            <Row
+                                spacing={6}
+                                alignment="center"
+                                style={{
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 8,
+                                }}>
+                                <Icon
+                                    name={Icon.select({
+                                        ios: "rectangle.portrait.and.arrow.right",
+                                        android: require("@expo/material-symbols/exit_to_app.xml")
+                                    }
+                                    )}
+                                    size={18}
+                                    color={theme.text}
+                                />
+
+                                <NativeText textStyle={{ color: theme.text }}>
+                                    {"Logout"}
+                                </NativeText>
+                            </Row>
+                        </Button>
+                    </Host>
+                ),
+            }}
+        />
         <GlobalGradientBackground/>
-        <SafeAreaView className="flex-1">
-            <KeyboardAvoidingView behavior="padding">
             <ScrollView contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
-                <View className="flex-row sticky flex-1 justify-between items-center">
-                    <Text className="text-4xl font-extrabold text-text-primary mt-4">Profile</Text>
-                    <AccentButton label={"logout "} icon={"exit"} onPress={logout}/>
-                </View>
                 <Card>
                     <View className="flex-row flex-1 items-center gap-2 justify-between">
                         {isEditingName ?
@@ -138,6 +172,4 @@ export default function ProfileScreen() {
                 </Card>
             </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
-    </View>
 }

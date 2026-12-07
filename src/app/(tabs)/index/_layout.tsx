@@ -1,12 +1,16 @@
-import { Stack } from "expo-router";
+import {DarkTheme, DefaultTheme, Stack, ThemeProvider} from "expo-router";
 import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
+import {Button, Host, RNHostView,Icon, Text, Row} from "@expo/ui";
+import {useState} from "react";
 
 export default function indexLayout() {
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
+    const [isEditing, setIsEditing] = useState(false);
 
     return (
+        <ThemeProvider value={mode === "dark" ? DarkTheme : DefaultTheme}>
         <Stack
             screenOptions={{
                 headerTransparent: false,
@@ -20,7 +24,7 @@ export default function indexLayout() {
             }}
         >
             <Stack.Screen
-                name="index"
+                name="home"
                 options={{
                     title: "Dashboard",
                     headerShown: false,
@@ -29,11 +33,13 @@ export default function indexLayout() {
 
             <Stack.Screen
                 name="profile"
+
                 options={{
-                    title: "profile",
+                    title: "Profile",
                     headerShown: true,
                 }}
             />
         </Stack>
+        </ThemeProvider>
     );
 }

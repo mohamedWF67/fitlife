@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { ActivityIndicator, View, Text } from "react-native";
 
 import { PowerSyncContext } from "@powersync/react";
-import type { CommonPowerSyncDatabase } from "@powersync/common";
+import { SyncStreamConnectionMethod, type CommonPowerSyncDatabase } from "@powersync/common";
 
 import { createDatabase } from "./database";
 import { SupabaseConnector } from "./SupabaseConnector";
@@ -32,7 +32,9 @@ export default function DatabaseProvider({children, userId}: Props) {
 
                 setDatabase(db);
 
-                db.connect(new SupabaseConnector(userId))
+                db.connect(new SupabaseConnector(userId), {
+                    connectionMethod: SyncStreamConnectionMethod.WEB_SOCKET,
+                })
                     .then(async () => {
                         console.log("PowerSync connection started");
 
@@ -44,6 +46,9 @@ export default function DatabaseProvider({children, userId}: Props) {
 
                         console.log("Local hydration count:", entries);
                         console.log("Local profile count:", profilesCount);
+
+                        const pending = await db.getAll("SELECT id, data FROM ps_crud ORDER BY id");
+                        console.log("Pending uploads:", pending.length, pending);
                     })
                     .catch(console.error);
 
