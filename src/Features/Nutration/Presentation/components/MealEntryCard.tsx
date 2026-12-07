@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {Ref, useImperativeHandle, useState} from "react";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
 import { Card } from "@/components/Card";
 import {AccentButton} from "@/components/AccentButton";
@@ -9,10 +9,15 @@ import {Host, Picker} from "@expo/ui";
 import {MealMacros} from "@/Features/Nutration/domain/entities/NutritionScan";
 import MealScanPanel from "@/Features/Nutration/Presentation/components/MealScanPanel";
 
+export type MealEntryCardRef = {
+    clear: () => void;
+};
+
 type props = {
     addMeal: (meal: MealInput) => Promise<boolean>,
+    ref: Ref<MealEntryCardRef>;
 }
-export default function MealEntryCard({addMeal}:props){
+export default function MealEntryCard({addMeal, ref}:props){
     const [calories, setCalories] = useState("");
     const [proteins, setProteins] = useState("");
     const [carbs, setCarbs] = useState("");
@@ -22,7 +27,21 @@ export default function MealEntryCard({addMeal}:props){
     const mode = useColorScheme() ?? "light";
     const theme = Colors[mode];
 
-    const isEmpty = calories === "" && proteins === "" && carbs === "" && fats === "";
+    const isEmpty =true; //calories === "" && proteins === "" && carbs === "" && fats === "";
+
+    const clear = () => {
+        console.log("Clear");
+        setCalories("");
+        setProteins("");
+        setCarbs("");
+        setFats("");
+        setName("Breakfast");
+        setIsOpen(false);
+    };
+
+    useImperativeHandle(ref, () => ({
+        clear,
+    }));
 
     // Fill the four number fields from a scan; the meal type picker is left as chosen
     const fillFromScan = (macros: MealMacros) => {
@@ -32,7 +51,7 @@ export default function MealEntryCard({addMeal}:props){
         setFats(String(macros.fats));
         setIsOpen(false);
     };
-    const  saveMeal = async () => {
+    const saveMeal = async () => {
         const saved = await addMeal({
             calories: Number(calories),
             name: name,
