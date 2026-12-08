@@ -62,6 +62,7 @@ export class SupabaseConnector
 
             if (data.session?.user.id !== this.userId) {
                 throw new Error("Invalid synchronization session");
+            }
 
         const transaction =
             await database.getNextCrudTransaction();
@@ -119,7 +120,7 @@ export class SupabaseConnector
                 switch (operation.op) {
 
                     case UpdateType.PUT: {
-                        const { error } = await table.upsert({
+                        const {error} = await table.upsert({
                             ...operation.opData,
                             id: operation.id,
                             user_id: this.userId,
@@ -130,7 +131,7 @@ export class SupabaseConnector
                     }
 
                     case UpdateType.PATCH: {
-                        const { error } = await table
+                        const {error} = await table
                             .update(operation.opData ?? {})
                             .eq("id", operation.id)
                             .eq("user_id", this.userId);
@@ -140,7 +141,7 @@ export class SupabaseConnector
                     }
 
                     case UpdateType.DELETE: {
-                        const { data, error } = await table
+                        const {data, error} = await table
                             .delete()
                             .eq("id", operation.id)
                             .eq("user_id", this.userId)
@@ -155,8 +156,9 @@ export class SupabaseConnector
 
                     default:
                         throw new Error("Unsupported operation");
-                }
+                       }
             }
+        }
 
             await transaction.complete();
 
