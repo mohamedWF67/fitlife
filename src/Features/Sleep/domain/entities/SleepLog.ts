@@ -2,6 +2,7 @@ export interface SleepEntry {
     id: string,
     start: string,
     end: string,
+    createdAt: string,
 }
 
 export interface SleepChartData {
@@ -12,4 +13,4 @@ export interface SleepChartData {
     dateRange: string,
 }
 
-export type SleepRow = { id: string; start_at: string; end_at: string };
+export type SleepRow = { id: string; start_at: string; end_at: string; created_at: string };

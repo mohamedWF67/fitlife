@@ -2,12 +2,26 @@ import {SleepChartData, SleepEntry, SleepRow} from "@/Features/Sleep/domain/enti
 import {toDayKey} from "@/utils/dates";
 
 const MAX_CYCLE_HOURS = 24;
+const DELETE_WINDOW_MINUTES = 10;
+
+const parseTime = (value: string) => new Date(value.includes("T") ? value : value.replace(" ", "T"));
 
 const toEntry = (row: SleepRow): SleepEntry => ({
     id: row.id,
     start: row.start_at,
     end: row.end_at,
+    createdAt: row.created_at,
 });
+
+const overlapsExisting = (start: Date, end: Date, entries: SleepEntry[]): boolean =>
+    entries.some(entry =>
+        start.getTime() < parseTime(entry.end).getTime() && end.getTime() > parseTime(entry.start).getTime()
+    );
+
+const canDelete = (entry: SleepEntry, now: number = Date.now()): boolean => {
+    const age = now - parseTime(entry.createdAt).getTime();
+    return age >= 0 && age <= DELETE_WINDOW_MINUTES * 60000;
+};
 
 const hoursOf = (date: Date) => date.getHours() + date.getMinutes() / 60;
 
@@ -20,14 +34,15 @@ const dayMonth = (date: Date) => date.toLocaleDateString("en-GB", {day: "numeric
 
 const recentNights = (entries: SleepEntry[], count: number): SleepEntry[] =>
     [...entries]
-        .sort((a, b) => new Date(a.end).getTime() - new Date(b.end).getTime())
+        .sort((a, b) => parseTime(a.end).getTime() - parseTime(b.end).getTime())
         .slice(-count);
 
-const validateCycle = (start: Date, end: Date): string | null => {
+const validateCycle = (start: Date, end: Date, existing: SleepEntry[] = []): string | null => {
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return "Enter a valid bedtime and wake time";
     if (end.getTime() <= start.getTime()) return "Wake time must be after bedtime";
     if (end.getTime() - start.getTime() > MAX_CYCLE_HOURS * 3600000) return "A sleep cycle can't be longer than 24 hours";
     if (end.getTime() > Date.now()) return "Wake time can't be in the future";
+    if (overlapsExisting(start, end, existing)) return "This overlaps a sleep cycle you already logged";
     return null;
 };
 
@@ -43,8 +58,8 @@ const buildChart = (entries: SleepEntry[]): SleepChartData => {
     if (entries.length === 0) return emptyChart();
 
     const nights = entries.map(entry => {
-        const start = new Date(entry.start);
-        const end = new Date(entry.end);
+        const start = parseTime(entry.start);
+        const end = parseTime(entry.end);
         const bedtime = hoursOf(start) - (toDayKey(start) === toDayKey(end) ? 0 : 24);
         return {id: entry.id, date: end, bedtime, wake: hoursOf(end)};
     });
@@ -76,4 +91,4 @@ const buildChart = (entries: SleepEntry[]): SleepChartData => {
     return {bars, timeLabels, avgHours: Math.floor(avg / 60), avgMinutes: avg % 60, dateRange};
 };
 
-export {toEntry, recentNights, validateCycle, buildChart};
+export {toEntry, recentNights, validateCycle, buildChart, canDelete, parseTime, DELETE_WINDOW_MINUTES};

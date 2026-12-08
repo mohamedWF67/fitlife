@@ -66,6 +66,7 @@ export const sleepEntries = sqliteTable(
         user_id: text("user_id").notNull(),
         start_at: text("start_at").notNull(),
         end_at: text("end_at").notNull(),
+        created_at: text("created_at").notNull(),
     },
     (table) => [
         index("user_end").on(
