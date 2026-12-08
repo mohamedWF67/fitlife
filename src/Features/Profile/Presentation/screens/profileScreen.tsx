@@ -1,5 +1,6 @@
 import {Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useColorScheme, View} from "react-native";
 import { styled } from "nativewind";
+import { Stack } from "expo-router";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 import GlobalGradientBackground from "@/components/GlobalGradientBackground";
@@ -7,28 +8,29 @@ import { AccentButton } from "@/components/AccentButton";
 import { Card } from "@/components/Card";
 import { useProfile } from "@/Features/Profile/Presentation/models/useProfile";
 import type { ProfileGoals } from "@/Features/Profile/Domain/entities/Profile";
-import {AlertDialog} from "@expo/ui/jetpack-compose";
 import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntryItem";
 import {Colors} from "@/styles/Colors";
+import {IoniconsIconName} from "@react-native-vector-icons/ionicons";
+import {Button, Host, Text as NativeText, Row, Icon} from "@expo/ui";
 
 const SafeAreaView = styled(RNSafeAreaView);
-const mode = useColorScheme() ?? "light";
-const theme = Colors[mode];
 
 type GoalKey = keyof ProfileGoals;
 
-const goalFields: { key: GoalKey, label: string, unit: string, color: string }[] = [
-    { key: "waterMl", label: "Water", unit: "ml", color: "#007AFF" },
-    { key: "calories", label: "Calories", unit: "kcal", color: theme.primary},
-    { key: "proteins", label: "Protein", unit: "g", color: "#b56e26" },
-    { key: "carbs", label: "Carbs", unit: "g", color: "#50b1a2" },
-    { key: "fats", label: "Fats", unit: "g", color: "#9b3b4f" },
+const goalFields: { key: GoalKey, label: string, unit: string, color: string, icon: IoniconsIconName }[] = [
+    { key: "waterMl", label: "Water", unit: "ml", color: "#007AFF", icon: "water" },
+    { key: "calories", label: "Calories", unit: "kcal", color: "#5039b7", icon: "flame" },
+    { key: "proteins", label: "Protein", unit: "g", color: "#b56e26", icon: "fish" },
+    { key: "carbs", label: "Carbs", unit: "g", color: "#50b1a2", icon: "leaf" },
+    { key: "fats", label: "Fats", unit: "g", color: "#9b3b4f", icon: "fast-food" },
 ];
 
 const emptyGoals: Record<GoalKey, string> = { waterMl: "", calories: "", proteins: "", carbs: "", fats: "" };
 
 export default function ProfileScreen() {
     const { profile, email, loading, saving, error, saveProfile, signOut } = useProfile();
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
 
     const [name, setName] = useState("");
     const [goals, setGoals] = useState(emptyGoals);
@@ -70,11 +72,11 @@ export default function ProfileScreen() {
         if (Platform.OS === "ios" || Platform.OS === "android") {
             Alert.alert("Logout", "Are you sure you want to logout?", [
                 { text: "Cancel", style: "cancel" },
-                { text: "Logout", onPress: () => console.log("logout") },
+                { text: "Logout", onPress: signOut },
             ]);
         }else {
             if (window.confirm("Are you sure you want to logout?")) {
-                console.log("logout")
+                signOut();
             }
         }
     }
@@ -86,17 +88,49 @@ export default function ProfileScreen() {
         setIsEditingName(!isEditingName);
     }
 
-    return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
+    return <KeyboardAvoidingView
+        className={"flex-1 pl-4 pt-4 pr-4 bg-background"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 92 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <Stack.Screen
+            options={{
+                title: "Profile",
+                headerShown: true,
+                headerRight: () => (
+                    <Host matchContents colorScheme={mode}>
+                        <Button
+                            variant="text"
+                            onPress={logout}>
+                            <Row
+                                spacing={6}
+                                alignment="center"
+                                style={{
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 8,
+                                }}>
+                                <Icon
+                                    name={Icon.select({
+                                        ios: "rectangle.portrait.and.arrow.right",
+                                        android: require("@expo/material-symbols/exit_to_app.xml")
+                                    }
+                                    )}
+                                    size={18}
+                                    color={theme.text}
+                                />
+
+                                <NativeText textStyle={{ color: theme.text }}>
+                                    {"Logout"}
+                                </NativeText>
+                            </Row>
+                        </Button>
+                    </Host>
+                ),
+            }}
+        />
         <GlobalGradientBackground/>
-        <SafeAreaView className="flex-1">
-            <KeyboardAvoidingView behavior="padding">
             <ScrollView contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
-                <View className="flex-row sticky flex-1 justify-between items-center">
-                    <Text className="text-4xl font-extrabold text-text-primary mt-4">Profile</Text>
-                    <AccentButton label={"logout "} icon={"exit"} onPress={logout}/>
-                </View>
                 <Card>
-                    <View className="flex-row items-center gap-2 justify-between">
+                    <View className="flex-row flex-1 items-center gap-2 justify-between">
                         {isEditingName ?
                             <TextInput className="flex-1 rounded-2xl border-2 border-border p-4 text-text-primary"
                             value={name}
@@ -115,28 +149,27 @@ export default function ProfileScreen() {
                 </Card>
 
                 <Card>
-                    <Text className="text-3xl font-bold text-text-primary mb-2">Daily goals</Text>
+                    <View className="flex-row items-center justify-between">
+                        <Text className="text-3xl font-bold text-text-primary mb-2">Daily goals</Text>
+                        <AccentButton
+                            label={saving ? "Saving…" : "Save"}
+                            disabled={loading || saving || !profile}
+                            onPress={onSave}
+                        />
+                    </View>
                     {goalFields.map(field => (
-                        <View key={field.key} className="flex-row items-center justify-between mb-2 gap-4">
-                            <MealEntryItem Title={field.label} value={goals[field.key]} onChangeText={text => {
+                        <View key={field.key} className="flex-row flex-1 items-center justify-between mb-2 gap-4">
+                            <MealEntryItem isProfile={true} icon={field.icon} Title={field.label} color={field.color} value={goals[field.key]} onChangeText={text => {
                                 setGoals(g => ({ ...g, [field.key]: text }));
                                 setSaved(false);
                             }}/>
+                            <Text className="text-muted text-xl font-semibold w-12">{field.unit}</Text>
                         </View>
                     ))}
 
                     {error && <Text className="text-red-500 mt-2">{error}</Text>}
                     {saved && !error && <Text className="text-green-500 mt-2">Saved</Text>}
-
-                    <AccentButton
-                        className="mt-4"
-                        label={saving ? "Saving…" : "Save"}
-                        disabled={loading || saving || !profile}
-                        onPress={onSave}
-                    />
                 </Card>
             </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
-    </View>
 }

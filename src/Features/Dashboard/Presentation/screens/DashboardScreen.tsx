@@ -7,6 +7,8 @@ import {useDashboard} from "@/Features/Dashboard/Presentation/models/useDashboar
 import {supabase} from "@/services/supabase";
 import {formatMonthDate} from "@/utils/dates";
 import {AccentButton} from "@/components/AccentButton";
+import {useProfile} from "@/Features/Profile/Presentation/models/useProfile";
+import {router} from "expo-router";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -19,22 +21,29 @@ const macros = [
 
 export default function DashboardScreen() {
     const {today, workouts, nutrition, hydration, sleep} = useDashboard();
+    const {profile} = useProfile();
 
     return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
         <GlobalGradientBackground/>
         <SafeAreaView className="flex-1">
             <ScrollView contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
                 <View className="pt-2">
-                    <View className="flex-row items-center gap-2 justify-between">
+                    <View className="flex-row items-center justify-between">
                         <View className="flex-1 ">
                             <Text className="text-white text-4xl font-extrabold">
-                                {today.getDay()}
+                                {today.toLocaleDateString("en-US", {day: "numeric"})}
                                 <Text className="text-gray-500 text-xl pl-1">
                                     {formatMonthDate(today)}
                                 </Text>
                             </Text>
+                            <Text className="text-white text-2xl font-extrabold">
+                                {"Hi "}
+                                <Text className="text-muted text-xl font-extrabold">
+                                    {profile?.displayName}
+                                </Text>
+                            </Text>
                         </View>
-                        <AccentButton onPress={() => supabase.auth.signOut()} label={"test"}>
+                        <AccentButton onPress={() => router.push("/(tabs)/profile")} label={"Profile "} icon={"person"}>
                         </AccentButton>
                     </View>
                 </View>

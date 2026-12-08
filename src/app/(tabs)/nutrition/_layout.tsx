@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import {DarkTheme, DefaultTheme, Stack, ThemeProvider} from "expo-router";
 import {Colors} from "@/styles/Colors";
 import {useColorScheme} from "react-native";
 
@@ -7,6 +7,7 @@ export default function NutritionLayout() {
     const theme = Colors[mode];
 
     return (
+        <ThemeProvider value={mode === "dark" ? DarkTheme : DefaultTheme}>
         <Stack
             screenOptions={{
                 headerTransparent: false,
@@ -44,5 +45,6 @@ export default function NutritionLayout() {
                 }}
             />
         </Stack>
+        </ThemeProvider>
     );
 }

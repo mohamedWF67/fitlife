@@ -54,15 +54,14 @@ export class SupabaseConnector
     async uploadData(
         database: CommonPowerSyncDatabase
     ): Promise<void> {
+        try {
+            const { data, error } =
+                await supabase.auth.getSession();
 
-        const { data, error } =
-            await supabase.auth.getSession();
+            if (error) throw error;
 
-        if (error) throw error;
-
-        if (data.session?.user.id !== this.userId) {
-            throw new Error("Invalid synchronization session");
-        }
+            if (data.session?.user.id !== this.userId) {
+                throw new Error("Invalid synchronization session");
 
         const transaction =
             await database.getNextCrudTransaction();
@@ -92,57 +91,79 @@ export class SupabaseConnector
                 continue;
             }
 
-            const syncedTables = [
-                "hydration_entries",
-                "nutrition_entries",
-                "progress_photos"
-            ];
+            const transaction =
+                await database.getNextCrudTransaction();
 
-            if (!syncedTables.includes(operation.table)) {
-                throw new Error(`Unsupported table: ${operation.table}`);
+            if (!transaction) return;
+
+            for (const operation of transaction.crud) {
+
+                if (operation.table === "profiles") {
+                    await this.uploadProfile(operation);
+                    continue;
+                }
+
+                const syncedTables = [
+                    "hydration_entries",
+                    "nutrition_entries",
+                    "progress_photos",
+                    "sleep_entries"
+                ];
+
+                if (!syncedTables.includes(operation.table)) {
+                    throw new Error(`Unsupported table: ${operation.table}`);
+                }
+
+                const table = supabase.from(operation.table);
+
+                switch (operation.op) {
+
+                    case UpdateType.PUT: {
+                        const { error } = await table.upsert({
+                            ...operation.opData,
+                            id: operation.id,
+                            user_id: this.userId,
+                        });
+
+                        if (error) throw error;
+                        break;
+                    }
+
+                    case UpdateType.PATCH: {
+                        const { error } = await table
+                            .update(operation.opData ?? {})
+                            .eq("id", operation.id)
+                            .eq("user_id", this.userId);
+
+                        if (error) throw error;
+                        break;
+                    }
+
+                    case UpdateType.DELETE: {
+                        const { data, error } = await table
+                            .delete()
+                            .eq("id", operation.id)
+                            .eq("user_id", this.userId)
+                            .select("id");
+
+                        if (error) throw error;
+                        if (!data?.length) {
+                            console.warn("Delete matched 0 rows (RLS?)", operation.table, operation.id);
+                        }
+                        break;
+                    }
+
+                    default:
+                        throw new Error("Unsupported operation");
+                }
             }
 
-            const table = supabase.from(operation.table);
+            await transaction.complete();
 
-            switch (operation.op) {
-
-                case UpdateType.PUT: {
-                    const { error } = await table.upsert({
-                        ...operation.opData,
-                        id: operation.id,
-                        user_id: this.userId,
-                    });
-
-                    if (error) throw error;
-                    break;
-                }
-
-                case UpdateType.PATCH: {
-                    const { error } = await table
-                        .update(operation.opData ?? {})
-                        .eq("id", operation.id)
-                        .eq("user_id", this.userId);
-
-                    if (error) throw error;
-                    break;
-                }
-
-                case UpdateType.DELETE: {
-                    const { error } = await table
-                        .delete()
-                        .eq("id", operation.id)
-                        .eq("user_id", this.userId);
-
-                    if (error) throw error;
-                    break;
-                }
-
-                default:
-                    throw new Error("Unsupported operation");
-            }
+        } catch (e) {
+            console.error("uploadData failed:", e);
+            throw e;
         }
-
-        await transaction.complete();
     }
 
     private async uploadWorkoutOps(operations: CrudEntry[]): Promise<void> {

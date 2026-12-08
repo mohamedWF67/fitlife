@@ -59,6 +59,23 @@ export const progressPhotos = sqliteTable(
     ]
 );
 
+export const sleepEntries = sqliteTable(
+    "sleep_entries",
+    {
+        id: text("id").primaryKey().notNull(),
+        user_id: text("user_id").notNull(),
+        start_at: text("start_at").notNull(),
+        end_at: text("end_at").notNull(),
+        created_at: text("created_at").notNull(),
+    },
+    (table) => [
+        index("user_end").on(
+            table.user_id,
+            table.end_at
+        )
+    ]
+);
+
 export const profiles = sqliteTable("profiles", {
     id: text("id").primaryKey().notNull(),
     display_name: text("display_name"),
@@ -144,6 +161,7 @@ export const drizzleSchema = {
     hydration_entries: hydrationEntries,
     nutrition_entries: nutritionEntries,
     progress_photos: progressPhotos,
+    sleep_entries: sleepEntries,
     profiles,
     workout_plans: workoutPlans,
     plan_exercises: planExercises,
@@ -182,6 +200,7 @@ export type HydrationRow = typeof hydrationEntries.$inferSelect;
 export type ProfileRow = typeof profiles.$inferSelect;
 export type NutritionRow = typeof nutritionEntries.$inferSelect;
 export type ProgressPhotoRow = typeof progressPhotos.$inferSelect;
+export type SleepRow = typeof sleepEntries.$inferSelect;
 export type WorkoutPlanRow = typeof workoutPlans.$inferSelect;
 export type WorkoutSessionRow = typeof workoutSessions.$inferSelect;
 export type PlanExerciseRow = typeof planExercises.$inferSelect;

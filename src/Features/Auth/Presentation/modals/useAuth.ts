@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Alert, Platform} from "react-native";
 import {supabase} from "@/services/supabase";
+import * as Linking from "expo-linking";
 
 type props = {
     email: string;
@@ -24,7 +25,13 @@ export const useAuth = () => {
 
         if (!isValidEmail(email)) return
 
-        const {error} = await supabase.auth.signUp({email, password});
+        const {error} = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                emailRedirectTo: Linking.createURL("auth/callback"),
+            },
+        });
         if (error)
             handleError(error);
         else

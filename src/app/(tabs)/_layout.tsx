@@ -54,14 +54,6 @@ export default function TabLayout() {
             />
             <Label>Sleep</Label>
         </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="profile">
-            <Icon
-                sf={{ default: 'bed.double', selected: 'bed.double.fill' }}
-                md={{ default: 'bed', selected: 'bed' }}
-            />
-            <Label>profile</Label>
-        </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
