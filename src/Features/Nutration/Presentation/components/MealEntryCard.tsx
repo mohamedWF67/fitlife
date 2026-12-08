@@ -3,7 +3,7 @@ import MealEntryItem from "@/Features/Nutration/Presentation/components/MealEntr
 import { Card } from "@/components/Card";
 import {AccentButton} from "@/components/AccentButton";
 import {Colors} from "@/styles/Colors";
-import {Alert, useColorScheme, View} from "react-native";
+import {Alert, Platform, useColorScheme, View} from "react-native";
 import {MealInput} from "@/Features/Nutration/domain/entities/NutritionLog";
 import {Host, Picker} from "@expo/ui";
 import {MealMacros} from "@/Features/Nutration/domain/entities/NutritionScan";
@@ -62,6 +62,13 @@ export default function MealEntryCard({addMeal, ref}:props){
 
         if (!saved) {
             Alert.alert("Meal Not Saved");
+            return;
+        }
+
+        if (Platform.OS === "ios" || Platform.OS === "android") {
+            Alert.alert("Meal Saved", "Data has been updated");
+        }else {
+            window.alert("Meal saved");
         }
 
         setCalories("");

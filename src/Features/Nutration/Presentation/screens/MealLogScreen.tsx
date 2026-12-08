@@ -48,6 +48,7 @@ export default function MealLogScreen() {
                 />
                 {isFiltered &&
                 <AccentButton
+                    variant="outline"
                     label={"Reset"}
                     onPress={clearFilter}
                 />

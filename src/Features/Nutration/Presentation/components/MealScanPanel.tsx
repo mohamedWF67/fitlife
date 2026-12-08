@@ -20,7 +20,6 @@ export default function MealScanPanel({onUse, isOpen, setIsOpen}: props) {
     const [isFocused, setIsFocused] = useState(true);
     const [capturing, setCapturing] = useState(false);
     const [captureError, setCaptureError] = useState<string | null>(null);
-    const [isPaused, setIsPaused] = useState(false);
 
     const {
         status, result, error, servings, macros,
@@ -70,11 +69,6 @@ export default function MealScanPanel({onUse, isOpen, setIsOpen}: props) {
     const tryAgain = () => {
         setCaptureError(null);
         reset();
-    };
-
-    const toggleMealScanner = () => {
-        setIsOpen(true);
-        console.log("Scan Meal");
     };
 
     // ---- Permission still loading ----
@@ -150,7 +144,7 @@ export default function MealScanPanel({onUse, isOpen, setIsOpen}: props) {
         {result.notes ? <Text className="text-muted text-sm">{result.notes}</Text> : null}
 
             <View className="flex-row gap-2">
-        <AccentButton className="flex-1" label="Scan again" onPress={tryAgain} />
+        <AccentButton variant={"outline"} className="flex-1" label="Scan again" onPress={tryAgain} />
         <AccentButton className="flex-1" label="Use values" onPress={() => onUse(macros)} />
         </View>
         </View>
@@ -170,7 +164,7 @@ export default function MealScanPanel({onUse, isOpen, setIsOpen}: props) {
         }
 
         // ---- Live camera (idle or scanning) ----
-        return ( isOpen ? <View className="rounded-2xl overflow-hidden h-72 bg-black">
+        return ( isOpen ? <View className="rounded-2xl overflow-hidden h-80 bg-black">
                 {isFocused && (
                     <CameraView ref={camera}
                                 style={{ flex: 1 }}
@@ -195,16 +189,18 @@ export default function MealScanPanel({onUse, isOpen, setIsOpen}: props) {
                             </Text>
                         </View>
                         <View className="absolute bottom-3 left-0 right-0 items-center flex-row justify-center">
-                            <Pressable
-                                onPress={() => {setIsOpen(false)}}
-                                className="w-20 h-16 rounded-r-full right-1/3 absolute pr-2 bg-gray-400 border-4 border-white/50 items-end justify-center">
-                                <Ionicons name="exit-outline" size={28} color="black" />
-                            </Pressable>
+                            <View className="absolute w-1/2 left-1/2 h-full">
+                                <Pressable
+                                    onPress={() => {setIsOpen(false)}}
+                                    className="w-24 h-18 rounded-r-full pr-1.5 bg-gray-400 border-4 border-white/50 items-end justify-center">
+                                    <Ionicons name="exit-outline" size={36} color="black" />
+                                </Pressable>
+                            </View>
                             <Pressable
                                 onPress={takePhoto}
                                 aria-label="Take photo"
-                                className="w-16 h-16 rounded-full bg-white border-4 border-white/50 items-center justify-center">
-                                <Ionicons name="camera" size={28} color="black" />
+                                className="w-20 h-18 rounded-full bg-white border-4 border-white/50 items-center justify-center">
+                                <Ionicons name="camera" size={36} color="black" />
                             </Pressable>
                         </View>
                     </>

@@ -8,7 +8,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 
 export default function ProgressPhotosScreen() {
 
-    return <View className="flex-1 pl-4 pr-4 justify-center flex-row bg-[#18152b]">
+    return <View className="flex-1 pl-4 pr-4 justify-center flex-row bg-background">
         <GlobalGradientBackground/>
         <SafeAreaView className="flex-1 w-full max-w-2xl justify-center">
             <ScrollView>

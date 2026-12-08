@@ -47,8 +47,8 @@ export default function HydrationProgress({total,cups, goal, progress, addWater,
     return(
         <Card>
             <View className={"flex-row justify-between gap-2"}>
-                <AccentButton className={"flex-1"} label={filterLabel} onPress={() => setIsPresented(true)}/>
-                {isFiltered && <AccentButton icon={"calendar-number-outline"} onPress={() => clearFilter()}/> }
+                <AccentButton  className={"flex-1"} label={filterLabel} onPress={() => setIsPresented(true)}/>
+                {isFiltered && <AccentButton variant="outline" icon={"calendar-number-outline"} onPress={() => clearFilter()}/> }
             </View>
             { !isFiltered && <>
             <View className={"flex-row justify-between"}>

@@ -15,7 +15,7 @@ export default function TabLayout() {
             default: { color: "#808080" },
             selected: { color: Colors.light.primary },
         }}>
-        <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger name="home">
             <Icon
                 sf={{ default: 'house', selected: 'house.fill' }}
                 md={{ default: 'home', selected: 'home_filled' }}

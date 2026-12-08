@@ -2,7 +2,7 @@ import {
     ActivityIndicator,
     Pressable,
     SectionList, Text,
-    useWindowDimensions, View,
+    useWindowDimensions, View, useColorScheme,
 } from "react-native";
 import { Image } from "expo-image";
 import {useProgressPhotos} from "@/Features/Workouts/Presentation/models/useProgressPhotos";
@@ -13,6 +13,7 @@ import {useMemo, useState} from "react";
 import {ProgressPhoto} from "@/Features/Workouts/domain/entities/ProgressPhoto";
 import {AccentButton} from "@/components/AccentButton";
 import {Ionicons} from "@react-native-vector-icons/ionicons";
+import {Colors} from "@/styles/Colors";
 
 const COLUMNS = 3;
 const GAP = 8;
@@ -20,6 +21,8 @@ const PADDING = 16;
 
 export default function ProgressPhotosScreen() {
     const { days, error, removePhoto, takePhoto } = useProgressPhotos();
+    const mode = useColorScheme() ?? "light";
+    const theme = Colors[mode];
 
     const sections = useMemo(() => {
         return days.map((day) => ({
@@ -112,7 +115,7 @@ export default function ProgressPhotosScreen() {
                             <Ionicons
                                 name="camera"
                                 size={36}
-                                color="gray"
+                                color={theme.muted}
                             />
                             <Text className="text-3xl font-bold text-center text-muted mt-4">
                                 { error != "" ? error : "Take photos to see how much you have improved!"  }

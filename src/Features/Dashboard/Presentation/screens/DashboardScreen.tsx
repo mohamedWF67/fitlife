@@ -23,27 +23,27 @@ export default function DashboardScreen() {
     const {today, workouts, nutrition, hydration, sleep} = useDashboard();
     const {profile} = useProfile();
 
-    return <View className="flex-1 pl-4 pr-4 bg-[#18152b]">
+    return <View className="flex-1 pl-4 pr-4 bg-background]">
         <GlobalGradientBackground/>
         <SafeAreaView className="flex-1">
             <ScrollView contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
                 <View className="pt-2">
                     <View className="flex-row items-center justify-between">
                         <View className="flex-1 ">
-                            <Text className="text-white text-4xl font-extrabold">
+                            <Text className="text-text-primary text-4xl font-extrabold">
                                 {today.toLocaleDateString("en-US", {day: "numeric"})}
-                                <Text className="text-gray-500 text-xl pl-1">
+                                <Text className="text-muted text-xl pl-1">
                                     {formatMonthDate(today)}
                                 </Text>
                             </Text>
-                            <Text className="text-white text-2xl font-extrabold">
+                            <Text className="text-text-primary text-2xl font-extrabold">
                                 {"Hi "}
                                 <Text className="text-muted text-xl font-extrabold">
                                     {profile?.displayName}
                                 </Text>
                             </Text>
                         </View>
-                        <AccentButton onPress={() => router.push("/(tabs)/profile")} label={"Profile "} icon={"person"}>
+                        <AccentButton onPress={() => router.push("/(tabs)/home/profile")} label={"Profile "} icon={"person"}>
                         </AccentButton>
                     </View>
                 </View>
@@ -60,9 +60,9 @@ export default function DashboardScreen() {
                     <View className="flex-row gap-3">
                         {macros.map(macro => (
                             <View key={macro.key} className="flex-1 gap-1">
-                                <Text className="text-gray-500">{macro.name}</Text>
-                                <Text className="text-white font-bold">{nutrition.totals[macro.key]} / {nutrition.goals[macro.key]} g</Text>
-                                <View className="h-2 rounded-2xl overflow-hidden bg-[#303049]">
+                                <Text className="text-muted">{macro.name}</Text>
+                                <Text className="text-text-primary font-bold">{nutrition.totals[macro.key]} / {nutrition.goals[macro.key]} g</Text>
+                                <View className="h-2 rounded-2xl overflow-hidden bg-surface-background">
                                     <View className={`h-full rounded-2xl ${macro.color}`}
                                           style={{width: `${nutrition.progress[macro.key] * 100}%`}}/>
                                 </View>
@@ -83,14 +83,14 @@ export default function DashboardScreen() {
                         {sleep.bars.map(bar => (
                             <View key={bar.id} className="flex-1">
                                 <View/>
-                                <View className="absolute left-2 right-2 rounded-3xl bg-[#5438be]"
+                                <View className="absolute left-2 right-2 rounded-3xl bg-primary"
                                       style={{top: `${bar.top}%`, height: `${bar.height}%`}}/>
                             </View>
                         ))}
                     </View>
                     <View className="flex-row">
                         {sleep.bars.map(bar => (
-                            <Text key={bar.id} className="flex-1 text-center text-xs text-gray-500">{bar.day}</Text>
+                            <Text key={bar.id} className="flex-1 text-center text-xs text-muted">{bar.day}</Text>
                         ))}
                     </View>
                 </DashboardCard>
