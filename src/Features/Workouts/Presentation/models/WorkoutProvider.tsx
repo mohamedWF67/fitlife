@@ -10,12 +10,12 @@ import { useAuth } from '@/Features/Auth/Presentation/modals/AuthProvider';
 import { starterPlans } from '../../data/catalog/starterPlans';
 import {
   RECENT_SESSIONS_SQL, WEEKLY_STATS_SQL, clearDraft, finishWorkout as finishWorkoutInDb,
-  getPlansQuery, getScheduleQuery, loadDraft, removeScheduledDay as removeScheduledDayInDb,
+  getPlanExercisesQuery, getPlansQuery, getScheduleQuery, loadDraft, removeScheduledDay as removeScheduledDayInDb,
   saveDraft, savePlan as savePlanInDb, saveScheduledDay as saveScheduledDayInDb,
 } from '../../data/repo/PowerSyncWorkoutRepo';
 import type { ScheduledDay, WorkoutDraft, WorkoutPlan } from '../../domain/entities/Workout';
 import {
-  groupSessions, mergePlans, rowToScheduledDay, toWeeklyStats, type SessionJoinRow,
+  groupSessions, mergePlans, rowToScheduledDay, toWeeklyStats, uiPlanIdMap, type SessionJoinRow,
 } from '../../domain/planUtils';
 import { dateKey, parseDate, validSet, weekBounds } from '../../domain/workoutUtils';
 
@@ -34,6 +34,7 @@ function useWorkoutState() {
   const finishing = useRef(false);
 
   const plansQuery = useQuery(toCompilableQuery(getPlansQuery(db)));
+  const planExercisesQuery = useQuery(toCompilableQuery(getPlanExercisesQuery(db)));
   const scheduleQuery = useQuery(toCompilableQuery(getScheduleQuery(db)));
   const sessionsQuery = useQuery<SessionJoinRow>(RECENT_SESSIONS_SQL);
   // The week key lives in state so the query params stay stable within a week and
@@ -56,10 +57,13 @@ function useWorkoutState() {
   const statsQuery = useQuery<Record<'workouts' | 'sets' | 'volume', number>>(
     WEEKLY_STATS_SQL, [start, end, start, end]);
 
-  const plans = useMemo(() => mergePlans(plansQuery.data, starterPlans), [plansQuery.data]);
-  const schedule = useMemo(
-    () => scheduleQuery.data.flatMap(row => rowToScheduledDay(row) ?? []),
-    [scheduleQuery.data]);
+  const plans = useMemo(
+    () => mergePlans(plansQuery.data, planExercisesQuery.data, starterPlans),
+    [plansQuery.data, planExercisesQuery.data]);
+  const schedule = useMemo(() => {
+    const uiIds = uiPlanIdMap(plansQuery.data);
+    return scheduleQuery.data.flatMap(row => rowToScheduledDay(row, uiIds) ?? []);
+  }, [scheduleQuery.data, plansQuery.data]);
   const sessions = useMemo(() => groupSessions(sessionsQuery.data), [sessionsQuery.data]);
   const weeklyStats = toWeeklyStats(statsQuery.data[0]);
 

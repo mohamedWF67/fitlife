@@ -15,28 +15,36 @@ export interface PlanRowLike {
   goal: string;
   level: string;
   days_per_week: number;
-  exercises: string;
   created_at: string;
+}
+
+export interface PlanExerciseRowLike {
+  id: string;
+  plan_id: string;
+  exercise_id: string;
+  position: number;
+  sets: number;
+  reps: number;
 }
 
 export interface ScheduleRowLike {
   id: string;
-  scheduled_on: string;
-  day_type: string;
-  plan_ref: string | null;
-  start_time: string | null;
+  date: string;
+  type: string;
+  plan_id: string | null;
+  time: string | null;
 }
 
 export interface SessionJoinRow {
   id: string;
-  plan_ref: string | null;
+  plan_id: string | null;
   plan_name: string;
   completed_at: string;
   exercise_id: string | null;
   exercise_index: number | null;
   set_index: number | null;
   reps: number | null;
-  weight_kg: number | null;
+  weight: number | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -56,34 +64,23 @@ function safeJson(value: unknown): unknown {
   }
 }
 
-/** Parses the plan `exercises` JSON. Never throws; invalid entries and unknown exercises are dropped. */
-export function parseExercises(value: unknown): PlanExercise[] {
-  const parsed = safeJson(value);
-  if (!Array.isArray(parsed)) return [];
-  const result: PlanExercise[] = [];
-  for (const item of parsed) {
-    if (!isRecord(item)) continue;
-    const { exerciseId, sets, reps } = item;
-    if (typeof exerciseId !== 'string' || !(exerciseId in exerciseById)) continue;
-    if (!isIntInRange(sets, 1, 8) || !isIntInRange(reps, 1, 30)) continue;
-    result.push({ exerciseId, sets, reps });
-  }
-  return result;
-}
-
-export function serializeExercises(exercises: PlanExercise[]): string {
-  return JSON.stringify(exercises.map(({ exerciseId, sets, reps }) => ({ exerciseId, sets, reps })));
+/** Plan exercise rows of one plan -> ordered exercises. Invalid rows and unknown exercises are dropped. */
+export function rowsToExercises(rows: PlanExerciseRowLike[]): PlanExercise[] {
+  return [...rows]
+    .sort((a, b) => a.position - b.position)
+    .filter(row => row.exercise_id in exerciseById && isIntInRange(row.sets, 1, 8) && isIntInRange(row.reps, 1, 30))
+    .map(row => ({ exerciseId: row.exercise_id, sets: row.sets, reps: row.reps }));
 }
 
 /** UI plan id = template key when the row overrides a starter, otherwise the row uuid. */
-export function rowToPlan(row: PlanRowLike): WorkoutPlan {
+export function rowToPlan(row: PlanRowLike, exerciseRows: PlanExerciseRowLike[]): WorkoutPlan {
   return {
     id: row.template_key ?? row.id,
     name: row.name,
     goal: (goals.includes(row.goal) ? row.goal : 'Stay active') as WorkoutGoal,
     level: (levels.includes(row.level) ? row.level : 'Beginner') as ExperienceLevel,
     daysPerWeek: isIntInRange(row.days_per_week, 1, 7) ? row.days_per_week : 3,
-    exercises: parseExercises(row.exercises),
+    exercises: rowsToExercises(exerciseRows),
   };
 }
 
@@ -96,16 +93,54 @@ function time(value: string): number {
  * User plans (no template key) newest first, then each starter in order,
  * replaced by the user's row with that template key when one exists.
  */
-export function mergePlans(rows: PlanRowLike[], starters: WorkoutPlan[]): WorkoutPlan[] {
+export function mergePlans(
+  rows: PlanRowLike[],
+  exerciseRows: PlanExerciseRowLike[],
+  starters: WorkoutPlan[],
+): WorkoutPlan[] {
+  const byPlan = new Map<string, PlanExerciseRowLike[]>();
+  for (const item of exerciseRows) {
+    const list = byPlan.get(item.plan_id);
+    if (list) list.push(item);
+    else byPlan.set(item.plan_id, [item]);
+  }
+  const toPlan = (row: PlanRowLike) => rowToPlan(row, byPlan.get(row.id) ?? []);
   const custom = rows
     .filter(row => row.template_key === null)
     .sort((a, b) => time(b.created_at) - time(a.created_at))
-    .map(rowToPlan);
+    .map(toPlan);
   const starterPlans = starters.map(starter => {
     const override = rows.find(row => row.template_key === starter.id);
-    return override ? rowToPlan(override) : starter;
+    return override ? toPlan(override) : starter;
   });
   return [...custom, ...starterPlans];
+}
+
+export interface PlanExerciseDiff {
+  /** Existing rows whose exercise/sets/reps changed (matched by position). */
+  updates: { id: string; exercise: PlanExercise }[];
+  /** Positions that have no row yet. */
+  inserts: { position: number; exercise: PlanExercise }[];
+  /** Row ids at positions beyond the new list. */
+  deletes: string[];
+}
+
+/** Diffs stored plan_exercises rows against the new ordered list by position (never delete + reinsert a position). */
+export function diffPlanExercises(
+  existing: Pick<PlanExerciseRowLike, 'id' | 'position' | 'exercise_id' | 'sets' | 'reps'>[],
+  next: PlanExercise[],
+): PlanExerciseDiff {
+  const byPosition = new Map(existing.map(row => [row.position, row]));
+  const diff: PlanExerciseDiff = { updates: [], inserts: [], deletes: [] };
+  next.forEach((exercise, position) => {
+    const row = byPosition.get(position);
+    if (!row) diff.inserts.push({ position, exercise });
+    else if (row.exercise_id !== exercise.exerciseId || row.sets !== exercise.sets || row.reps !== exercise.reps) {
+      diff.updates.push({ id: row.id, exercise });
+    }
+  });
+  for (const row of existing) if (row.position >= next.length) diff.deletes.push(row.id);
+  return diff;
 }
 
 export interface PlanTarget {
@@ -141,13 +176,24 @@ export function isValidPlanInput(plan: Omit<WorkoutPlan, 'id'>): boolean {
     && plan.exercises.every(item => isIntInRange(item.sets, 1, 8) && isIntInRange(item.reps, 1, 30));
 }
 
-export function rowToScheduledDay(row: ScheduleRowLike): ScheduledDay | null {
-  if (row.day_type === 'Rest day') return { id: row.id, date: row.scheduled_on, type: 'Rest day' };
-  if (row.day_type !== 'Workout') return null;
+/** Postgres `time` ('HH:MM:SS' or 'HH:MM') -> 'HH:MM'. */
+export function trimTime(value: string): string {
+  return /^\d{2}:\d{2}:\d{2}/.test(value) ? value.slice(0, 5) : value;
+}
+
+/** Maps plan row uuid -> UI plan id (template_key ?? id). */
+export function uiPlanIdMap(rows: Pick<PlanRowLike, 'id' | 'template_key'>[]): Map<string, string> {
+  return new Map(rows.map(row => [row.id, row.template_key ?? row.id]));
+}
+
+export function rowToScheduledDay(row: ScheduleRowLike, uiIds: Map<string, string>): ScheduledDay | null {
+  if (row.type === 'Rest day') return { id: row.id, date: row.date, type: 'Rest day' };
+  if (row.type !== 'Workout') return null;
+  const planId = row.plan_id ? uiIds.get(row.plan_id) ?? row.plan_id : undefined;
   return {
-    id: row.id, date: row.scheduled_on, type: 'Workout',
-    ...(row.plan_ref ? { planId: row.plan_ref } : {}),
-    ...(row.start_time ? { time: row.start_time } : {}),
+    id: row.id, date: row.date, type: 'Workout',
+    ...(planId ? { planId } : {}),
+    ...(row.time ? { time: trimTime(row.time) } : {}),
   };
 }
 
@@ -163,7 +209,7 @@ export function groupSessions(rows: SessionJoinRow[]): WorkoutSession[] {
       bySession.set(row.id, session);
       sessions.push(session);
     }
-    if (row.exercise_id === null || row.reps === null || row.weight_kg === null) continue;
+    if (row.exercise_id === null || row.reps === null || row.weight === null) continue;
     if (!(row.exercise_id in exerciseById)) continue;
     const key = `${row.id}:${row.exercise_index}`;
     let exercise = byExercise.get(key);
@@ -172,7 +218,7 @@ export function groupSessions(rows: SessionJoinRow[]): WorkoutSession[] {
       byExercise.set(key, exercise);
       session.exercises.push(exercise);
     }
-    exercise.sets.push({ reps: row.reps, weight: row.weight_kg });
+    exercise.sets.push({ reps: row.reps, weight: row.weight });
   }
   return sessions;
 }

@@ -8,9 +8,10 @@ import { supabase } from "@/services/supabase";
 
 const WORKOUT_TABLES = [
     "workout_plans",
+    "plan_exercises",
     "workout_sessions",
-    "workout_session_sets",
-    "workout_schedule",
+    "session_sets",
+    "scheduled_days",
 ];
 
 // Postgres errors that can never succeed on retry: data exception (22xxx),

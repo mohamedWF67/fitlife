@@ -1,5 +1,5 @@
 # PowerSync Sync Streams for the FitLife WORKOUT tables only
-# (workout_plans, workout_sessions, workout_session_sets, workout_schedule).
+# (workout_plans, plan_exercises, workout_sessions, session_sets, scheduled_days).
 #
 # IMPORTANT - this file does NOT replace your existing sync config.
 # The rules already configured in the PowerSync dashboard for hydration,
@@ -13,8 +13,11 @@
 # Rules editor -> paste the merged YAML -> validate -> deploy.
 # (Or with the PowerSync CLI, if you use it, from this file.)
 #
-# One stream with four queries = one bucket per user. Only the listed columns
+# One stream with five queries = one bucket per user. Only the listed columns
 # are sent to clients (user_id and updated_at are intentionally excluded).
+#
+# `exercises` is intentionally NOT synced: the exercise catalog is built into
+# the app, so clients never need it from PowerSync.
 config:
   edition: 3
 
@@ -22,7 +25,8 @@ streams:
   workouts:
     auto_subscribe: true
     queries:
-      - SELECT id, template_key, name, goal, level, days_per_week, exercises, created_at FROM workout_plans WHERE user_id = auth.user_id()
-      - SELECT id, plan_ref, plan_name, completed_at FROM workout_sessions WHERE user_id = auth.user_id()
-      - SELECT id, session_id, exercise_id, exercise_index, set_index, reps, weight_kg FROM workout_session_sets WHERE user_id = auth.user_id()
-      - SELECT id, scheduled_on, day_type, plan_ref, start_time FROM workout_schedule WHERE user_id = auth.user_id()
+      - SELECT id, template_key, name, goal, level, days_per_week, created_at FROM workout_plans WHERE user_id = auth.user_id()
+      - SELECT id, plan_id, exercise_id, position, sets, reps FROM plan_exercises WHERE user_id = auth.user_id()
+      - SELECT id, plan_id, plan_name, completed_at FROM workout_sessions WHERE user_id = auth.user_id()
+      - SELECT id, session_id, exercise_id, exercise_index, set_index, reps, weight FROM session_sets WHERE user_id = auth.user_id()
+      - SELECT id, date, type, plan_id, time FROM scheduled_days WHERE user_id = auth.user_id()
