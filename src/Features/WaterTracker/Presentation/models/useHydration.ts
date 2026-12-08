@@ -17,6 +17,7 @@ import {
 } from "@/Features/WaterTracker/domain/usecases/HydrationUtils";
 import { toDayKey } from "@/utils/dates";
 import {DayStatus} from "@/Features/Nutration/domain/entities/NutritionLog";
+import {scheduleReminder, scheduleTestReminder} from "@/utils/notifications";
 // Owns the hydration state. Only HydrationProvider calls this; screens use useHydration() to share one copy.
 export const useHydrationState = () => {
     const [error, setError] = useState<string | null>(null);
@@ -82,6 +83,12 @@ export const useHydrationState = () => {
         }
         try {
             await addEntry(db,userId,amountMl);
+            if (total + amountMl < goal) {
+                await scheduleReminder(
+                    "Hydration",
+                    1,
+                    "Drink some water! \nYou still need to drink " + (goal - total - amountMl) + " ml");
+            }
             setError(null);
         } catch (e: any) {
             setError(e.message ?? "Couldn't save that entry");
@@ -105,12 +112,6 @@ export const useHydrationState = () => {
             alert("No water to remove");
         }
     }
-    /*
-    const resetHydration = () => {
-        setEntries([]);
-        console.log(Date.now() + " Resetting hydration");
-    }
-     */
 
 
     return {
