@@ -1,0 +1,32 @@
+# PowerSync Sync Streams for the FitLife WORKOUT tables only
+# (workout_plans, plan_exercises, workout_sessions, session_sets, scheduled_days).
+#
+# IMPORTANT - this file does NOT replace your existing sync config.
+# The rules already configured in the PowerSync dashboard for hydration,
+# nutrition, progress_photos and profiles must be KEPT. Merge the `streams:`
+# entry below into the existing config (keep their current definitions as they
+# are; do not rewrite them here). Streams require `config: edition: 3`; if the
+# existing config is still on legacy `bucket_definitions`, migrate the whole
+# config to Sync Streams (one engine per config); do not invent rules for those tables.
+#
+# Where to deploy: PowerSync Dashboard -> your instance -> Sync Streams / Sync
+# Rules editor -> paste the merged YAML -> validate -> deploy.
+# (Or with the PowerSync CLI, if you use it, from this file.)
+#
+# One stream with five queries = one bucket per user. Only the listed columns
+# are sent to clients (user_id and updated_at are intentionally excluded).
+#
+# `exercises` is intentionally NOT synced: the exercise catalog is built into
+# the app, so clients never need it from PowerSync.
+config:
+  edition: 3
+
+streams:
+  workouts:
+    auto_subscribe: true
+    queries:
+      - SELECT id, template_key, name, goal, level, days_per_week, created_at FROM workout_plans WHERE user_id = auth.user_id()
+      - SELECT id, plan_id, exercise_id, position, sets, reps FROM plan_exercises WHERE user_id = auth.user_id()
+      - SELECT id, plan_id, plan_name, completed_at FROM workout_sessions WHERE user_id = auth.user_id()
+      - SELECT id, session_id, exercise_id, exercise_index, set_index, reps, weight FROM session_sets WHERE user_id = auth.user_id()
+      - SELECT id, date, type, plan_id, time FROM scheduled_days WHERE user_id = auth.user_id()

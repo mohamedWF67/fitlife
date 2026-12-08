@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { exerciseById } from '../../data/mock/Workouts';
+import { exerciseById } from '../../data/catalog/exercises';
 import { validSet } from '../../domain/workoutUtils';
 import type { WorkoutSet } from '../../domain/entities/Workout';
 import { useWorkouts } from '../models/WorkoutProvider';
@@ -35,12 +35,12 @@ export default function WorkoutLogScreen() {
       ? { ...exercise, sets: exercise.sets.map(set => set.id === setId ? { ...set, ...patch } : set) } : exercise) }));
   };
 
-  const save = () => {
+  const save = async () => {
     setInvalidSetId(null);
     if (!completed.length) { setError('Complete at least one set before finishing your workout.'); return; }
     if (completed.some(set => !validSet(set))) { setError('Check your completed sets: reps must be 1–999 and weight must be 0–2,000 kg.'); return; }
     if (completed.length < allSets.length && !confirmFinish) { setConfirmFinish(true); setError(''); return; }
-    if (finishWorkout()) router.dismissTo('/workouts');
+    if (await finishWorkout()) router.dismissTo('/workouts');
   };
 
   return (
