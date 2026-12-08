@@ -30,3 +30,11 @@ export function sessionStats(session: WorkoutSession) {
   const sets = session.exercises.flatMap(exercise => exercise.sets);
   return { sets: sets.length, volume: sets.reduce((total, set) => total + set.reps * set.weight, 0) };
 }
+
+/** ISO bounds of the local week: [Monday 00:00, next Monday 00:00). */
+export function weekBounds(today = new Date()): { start: string; end: string } {
+  const offset = (today.getDay() + 6) % 7;
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset + 7);
+  return { start: start.toISOString(), end: end.toISOString() };
+}

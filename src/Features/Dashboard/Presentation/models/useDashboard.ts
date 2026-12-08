@@ -2,25 +2,22 @@ import {useNutrition} from "@/Features/Nutration/Presentation/models/useNutritio
 import {useHydration} from "@/Features/WaterTracker/Presentation/models/useHydration";
 import {useSleep} from "@/Features/Sleep/Presentation/models/useSleep";
 import {useWorkouts} from "@/Features/Workouts/Presentation/models/WorkoutProvider";
-import {dateKey, sessionStats, weekDates} from "@/Features/Workouts/domain/workoutUtils";
 import {formatShortDate} from "@/utils/dates";
 
 export const useDashboard = () => {
     const nutrition = useNutrition();
     const hydration = useHydration();
     const sleep = useSleep();
-    const {plans, sessions} = useWorkouts();
+    const {plans, weeklyStats} = useWorkouts();
 
     // Same "this week" rule as the Workouts screen; the goal is the first plan's days per week.
-    const weekKeys = new Set(weekDates().map(dateKey));
-    const weeklySessions = sessions.filter(session => weekKeys.has(dateKey(new Date(session.completedAt))));
     const goal = plans[0]?.daysPerWeek ?? 3;
     const workouts = {
-        done: weeklySessions.length,
+        done: weeklyStats.workouts,
         goal,
-        sets: weeklySessions.reduce((sum, session) => sum + sessionStats(session).sets, 0),
-        volume: weeklySessions.reduce((sum, session) => sum + sessionStats(session).volume, 0),
-        progress: Math.min(weeklySessions.length / goal, 1),
+        sets: weeklyStats.sets,
+        volume: weeklyStats.volume,
+        progress: Math.min(weeklyStats.workouts / goal, 1),
     };
 
     const today = new Date();

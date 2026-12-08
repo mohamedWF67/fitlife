@@ -6,6 +6,21 @@ import {
 
 import { supabase } from "@/services/supabase";
 
+const WORKOUT_TABLES = [
+    "workout_plans",
+    "plan_exercises",
+    "workout_sessions",
+    "session_sets",
+    "scheduled_days",
+];
+
+// Postgres errors that can never succeed on retry: data exception (22xxx),
+// integrity violation (23xxx) and insufficient privilege (42501).
+function isPermanentPostgresError(code: unknown): boolean {
+    return typeof code === "string"
+        && (code.startsWith("22") || code.startsWith("23") || code === "42501");
+}
+
 export class SupabaseConnector
     implements PowerSyncBackendConnector {
 
@@ -47,6 +62,33 @@ export class SupabaseConnector
 
             if (data.session?.user.id !== this.userId) {
                 throw new Error("Invalid synchronization session");
+
+        const transaction =
+            await database.getNextCrudTransaction();
+
+        if (!transaction) return;
+
+        // Workout writes go through one RPC per CRUD transaction so that a
+        // session and its sets commit (or fail) together on the server.
+        const workoutOps = transaction.crud.filter(
+            operation => WORKOUT_TABLES.includes(operation.table)
+        );
+
+        if (workoutOps.length > 0) {
+            await this.uploadWorkoutOps(workoutOps);
+        }
+
+        for (const operation of transaction.crud) {
+
+            if (WORKOUT_TABLES.includes(operation.table)) continue;
+
+            if (operation.table === "workout_drafts") {
+                throw new Error("workout_drafts is local-only and must not be uploaded");
+            }
+
+            if (operation.table === "profiles") {
+                await this.uploadProfile(operation);
+                continue;
             }
 
             const transaction =
@@ -122,6 +164,31 @@ export class SupabaseConnector
             console.error("uploadData failed:", e);
             throw e;
         }
+    }
+
+    private async uploadWorkoutOps(operations: CrudEntry[]): Promise<void> {
+        const ops = operations.map(operation => ({
+            op: operation.op,
+            table: operation.table,
+            id: operation.id,
+            data: operation.opData ?? null,
+        }));
+
+        const { error } = await supabase.rpc("apply_workout_ops", { ops });
+
+        if (!error) return;
+
+        if (isPermanentPostgresError(error.code)) {
+            // Can never succeed: discard so the queue isn't blocked forever.
+            // The next sync checkpoint restores the server state locally.
+            console.warn(
+                `Discarding workout upload rejected by the server (${error.code}): ${error.message}`
+            );
+            return;
+        }
+
+        // Network, 5xx or unknown error: throw so PowerSync retries later.
+        throw error;
     }
 
     private async uploadProfile(operation: CrudEntry): Promise<void> {

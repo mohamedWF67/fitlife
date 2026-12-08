@@ -3,15 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 import { useWorkouts } from '../models/WorkoutProvider';
 import { ActionButton, Card, Chip, DumbbellMark, WorkoutScreen, ui } from '../components/WorkoutUI';
 import { dateKey, sessionStats, weekDates } from '../../domain/workoutUtils';
-import { exerciseById } from '../../data/mock/Workouts';
+import { exerciseById } from '../../data/catalog/exercises';
 import type { WorkoutSession } from '../../domain/entities/Workout';
 export default function WorkoutsScreen() {
-  const { plans, sessions, schedule, draft, startWorkout } = useWorkouts();
+  const { plans, sessions, schedule, draft, startWorkout, weeklyStats } = useWorkouts();
   const week = weekDates();
-  const weekKeys = new Set(week.map(dateKey));
-  const weeklySessions = sessions.filter(session => weekKeys.has(dateKey(new Date(session.completedAt))));
-  const totalSets = weeklySessions.reduce((sum, session) => sum + sessionStats(session).sets, 0);
-  const totalVolume = weeklySessions.reduce((sum, session) => sum + sessionStats(session).volume, 0);
   const featured = plans[0];
 
   return (
@@ -35,9 +31,9 @@ export default function WorkoutsScreen() {
 
       <View className="flex-row gap-2">
         {[
-          { value: weeklySessions.length.toString(), label: 'Workouts' },
-          { value: totalSets.toString(), label: 'Sets done' },
-          { value: totalVolume.toLocaleString(), label: 'Volume (kg)' },
+          { value: weeklyStats.workouts.toString(), label: 'Workouts' },
+          { value: weeklyStats.sets.toString(), label: 'Sets done' },
+          { value: weeklyStats.volume.toLocaleString(), label: 'Volume (kg)' },
         ].map(stat => <View key={stat.label} className="flex-1 gap-1 rounded-2xl bg-[#26263b] p-3">
           <Text className="text-2xl font-extrabold text-white">{stat.value}</Text>
           <Text className={ui.caption}>{stat.label}</Text>

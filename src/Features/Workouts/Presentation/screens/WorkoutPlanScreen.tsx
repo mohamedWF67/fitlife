@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { exercises, exerciseById } from '../../data/mock/Workouts';
+import { exercises, exerciseById } from '../../data/catalog/exercises';
 import type { ExperienceLevel, PlanExercise, WorkoutGoal } from '../../domain/entities/Workout';
 import { useWorkouts } from '../models/WorkoutProvider';
 import { ActionButton, Card, Chip, Field, Message, Stepper, WorkoutScreen, ui } from '../components/WorkoutUI';
