@@ -2,26 +2,21 @@ import type { ReactNode } from 'react';
 import { router } from 'expo-router';
 import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View,
-  type TextInputProps,
+  type TextInputProps, useColorScheme,
 } from 'react-native';
 import { styled } from 'nativewind';
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
 import GlobalGradientBackground from '@/components/GlobalGradientBackground';
+import {Colors} from "@/styles/Colors";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
-// The app's shared palette (same as Nutrition, Hydration and Sleep).
-export const colors = {
-  background: '#18152b', card: '#26263b', inset: '#303049', border: '#303049',
-  text: '#ffffff', muted: '#d1d5dc', accent: '#5438be', accentText: '#ffffff',
-  success: '#86efac', danger: '#fda4af',
-};
 
 export function WorkoutScreen({ title, subtitle, back = false, children }: {
   title: string; subtitle: string; back?: boolean; children: ReactNode;
 }) {
   return (
-    <View className="flex-1 bg-[#18152b]">
+    <View className="flex-1 bg-background">
       <GlobalGradientBackground />
       <SafeAreaView edges={['top', 'left', 'right']} className="flex-1">
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -46,7 +41,7 @@ export function WorkoutScreen({ title, subtitle, back = false, children }: {
 }
 
 export function Card({ children }: { children: ReactNode }) {
-  return <View className="gap-3.5 rounded-3xl bg-[#26263b] p-5">{children}</View>;
+  return <View className="gap-3.5 rounded-3xl bg-surface p-5">{children}</View>;
 }
 
 export function ActionButton({ label, onPress, secondary = false, disabled = false }: {
@@ -55,7 +50,7 @@ export function ActionButton({ label, onPress, secondary = false, disabled = fal
   return (
     <Pressable accessibilityRole="button" aria-disabled={disabled} disabled={disabled} onPress={onPress}
       className={`min-h-12 items-center justify-center rounded-xl px-4 py-3.5 active:opacity-45 ${secondary ? 'border border-[#303049] bg-[#303049]' : 'bg-[#5438be]'} ${disabled ? 'opacity-45' : ''}`}>
-      <Text className="text-center text-base font-extrabold text-white">{label}</Text>
+      <Text className="text-center text-base font-extrabold text-text-primary">{label}</Text>
     </Pressable>
   );
 }
@@ -70,10 +65,13 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const mode = useColorScheme() ?? "light";
+  const theme = Colors[mode];
+
   return (
     <View className="gap-2">
       <Text className={ui.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor="#6a7282" selectionColor={colors.accent}
+      <TextInput accessibilityLabel={label} placeholderTextColor="#6a7282" selectionColor={theme.primary}
         {...props} className="min-h-12 rounded-xl border border-gray-500 px-3.5 py-3 text-base text-white" />
     </View>
   );
@@ -116,13 +114,13 @@ export function DumbbellMark() {
 
 // Tailwind classes shared by the workout screens.
 export const ui = {
-  subtitle: 'text-base text-gray-300',
-  heading: 'text-xl font-extrabold text-white',
-  label: 'text-base font-bold text-white',
-  caption: 'text-sm text-gray-400',
-  badge: 'text-xs font-extrabold tracking-wider text-gray-500',
-  link: 'text-base font-bold text-white',
-  inset: 'gap-2 rounded-2xl bg-[#303049] p-3.5',
+  subtitle: 'text-base bg-muted',
+  heading: 'text-xl font-extrabold text-text-primary',
+  label: 'text-base font-bold text-text-primary',
+  caption: 'text-sm bg-muted',
+  badge: 'text-xs font-extrabold tracking-wider bg-muted',
+  link: 'text-base font-bold text-text-primary',
+  inset: 'gap-2 rounded-2xl bg-muted p-3.5',
   between: 'flex-row items-center justify-between gap-3',
   wrap: 'flex-row flex-wrap gap-2',
   section: 'gap-3',

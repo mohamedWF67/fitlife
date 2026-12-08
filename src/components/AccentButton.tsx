@@ -6,6 +6,7 @@ import Animated, {
     useAnimatedStyle,
     withTiming,
 } from "react-native-reanimated";
+import {cva} from "class-variance-authority";
 
 type props = {
     label?: string;
@@ -14,9 +15,37 @@ type props = {
     loading?: boolean;
     icon?: IoniconsIconName;
     className?: string;
+    variant?: "filled" | "outline";
 };
 
-export function AccentButton({label, onPress, disabled, loading, icon, className}: props) {
+const buttonVariants = cva(
+    "rounded-2xl p-4 justify-center",
+    {
+        variants: {
+            variant: {
+                filled: "bg-primary",
+                outline: "border-primary border-2",
+            },
+            disabled: {
+                true: "bg-muted",
+                false: "",
+            },
+        },
+        compoundVariants: [
+            {
+                variant: "filled",
+                disabled: true,
+                className: "bg-border",
+            },
+        ],
+        defaultVariants: {
+            variant: "filled",
+            disabled: false,
+        },
+    }
+);
+
+export function AccentButton({label, onPress, disabled, loading, icon, className,variant = "filled"}: props) {
     const scale = useSharedValue(1);
 
     const animatedStyle = useAnimatedStyle(() => {
@@ -36,15 +65,18 @@ export function AccentButton({label, onPress, disabled, loading, icon, className
                 scale.value = withTiming(1, { duration: 120 });
             }}
             aria-label={label}
-            className={`rounded-2xl p-4 justify-center
-            ${disabled ? "bg-border" : "bg-primary"} ${className}`}>
+            className={buttonVariants({ variant, disabled,className })}>
             <Animated.View style={animatedStyle} className={"flex-row justify-center items-center"}>
                 <Text
-                    className={`font-bold text-xl text-center
-                    ${disabled ? "text-muted" : "text-white"}`}>
+                    className={`font-bold text-xl text-center ${
+                        variant === "filled"
+                            ? (disabled ? "text-muted" : "text-white")
+                            : "text-muted"
+                    }`}
+                >
                     {loading ? "Loading" : label}
                 </Text>
-                {icon && <Ionicons size={24} color={disabled ? "gray" : "white"} name={icon}/>}
+                {icon && <Ionicons size={24} color={variant === "filled" ? "white" : "gray"} name={icon}/>}
             </Animated.View>
         </Pressable>
     );
