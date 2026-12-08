@@ -17,7 +17,7 @@ export default function WorkoutsScreen() {
           <Text className={ui.badge}>{draft ? 'SESSION IN PROGRESS' : 'READY WHEN YOU ARE'}</Text>
           <DumbbellMark />
         </View>
-        <Text className="text-3xl font-extrabold tracking-tight text-white">{draft?.planName ?? featured?.name ?? 'Build your next routine'}</Text>
+        <Text className="text-3xl font-extrabold tracking-tight text-text-primary">{draft?.planName ?? featured?.name ?? 'Build your next routine'}</Text>
         <Text className={ui.subtitle}>{draft
           ? 'Pick up where you left off. Your sets are waiting.'
           : 'Turn a little time for yourself into a habit that lasts.'}</Text>
@@ -34,8 +34,8 @@ export default function WorkoutsScreen() {
           { value: weeklyStats.workouts.toString(), label: 'Workouts' },
           { value: weeklyStats.sets.toString(), label: 'Sets done' },
           { value: weeklyStats.volume.toLocaleString(), label: 'Volume (kg)' },
-        ].map(stat => <View key={stat.label} className="flex-1 gap-1 rounded-2xl bg-[#26263b] p-3">
-          <Text className="text-2xl font-extrabold text-white">{stat.value}</Text>
+        ].map(stat => <View key={stat.label} className="flex-1 gap-1 rounded-2xl bg-surface-background p-3">
+          <Text className="text-2xl font-extrabold text-text-primary">{stat.value}</Text>
           <Text className={ui.caption}>{stat.label}</Text>
         </View>)}
       </View>
@@ -55,14 +55,14 @@ export default function WorkoutsScreen() {
             const key = dateKey(date);
             const day = schedule.find(item => item.date === key);
             const isToday = key === dateKey(new Date());
-            const dot = day?.type === 'Workout' ? 'border border-[#18152b] bg-blue-300'
-              : day?.type === 'Rest day' ? 'border border-green-800 bg-green-300' : 'bg-gray-600';
+            const dot = day?.type === 'Workout' ? 'border border-background bg-blue-400'
+              : day?.type === 'Rest day' ? 'border border-background bg-green-500' : 'bg-muted';
             return <Pressable key={key} accessibilityRole="button"
               accessibilityLabel={`${date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}, ${day?.type ?? 'Unscheduled'}`}
               onPress={() => router.push({ pathname: '/workouts/schedule', params: { date: key } })}
-              className={`min-h-20 flex-1 items-center justify-center gap-2 rounded-xl ${isToday ? 'bg-[#5438be]' : 'bg-[#303049]'}`}>
-              <Text className={`text-xs font-semibold ${isToday ? 'text-white' : 'text-gray-300'}`}>{date.toLocaleDateString('en', { weekday: 'short' }).slice(0, 1)}</Text>
-              <Text className="text-lg font-extrabold text-white">{date.getDate()}</Text>
+              className={`min-h-20 flex-1 items-center justify-center gap-2 rounded-xl ${isToday ? 'bg-primary' : 'bg-surface-background'}`}>
+              <Text className={`text-xs font-semibold ${isToday ? 'text-white' : 'text-text-secondary'}`}>{date.toLocaleDateString('en', { weekday: 'short' }).slice(0, 1)}</Text>
+              <Text className={`text-lg font-extrabold ${isToday ? 'text-white' : 'text-text-primary'}`}>{date.getDate()}</Text>
               <View className={`h-1.5 w-1.5 rounded-full ${dot}`} />
             </Pressable>;
           })}
@@ -90,8 +90,8 @@ export default function WorkoutsScreen() {
             <DumbbellMark />
           </View>
           <View className={ui.wrap}>
-            <Text className="rounded-lg bg-[#303049] px-2.5 py-2 text-xs text-gray-300">{plan.goal}</Text>
-            <Text className="rounded-lg bg-[#303049] px-2.5 py-2 text-xs text-gray-300">{plan.daysPerWeek} days / week</Text>
+            <Text className="rounded-lg bg-surface-background px-2.5 py-2 text-xs text-text-secondary">{plan.goal}</Text>
+            <Text className="rounded-lg bg-surface-background px-2.5 py-2 text-xs text-text-secondary">{plan.daysPerWeek} days / week</Text>
           </View>
           <View className={ui.wrap}>
             <Chip label="Edit plan" selected={false}

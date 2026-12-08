@@ -20,17 +20,17 @@ export default function ProgressPhotoCarousel() {
   }, [photos.length]);
 
   return (
-    <View className="p-5 gap-3 rounded-3xl bg-[#26263b] flex-1">
+    <View className="p-5 gap-3 rounded-3xl bg-surface flex-1">
       <View>
-        <Text className="text-white text-2xl font-bold">Progress Photos</Text>
-        <Text className="text-gray-500 font-semibold">{"See how far you've come"}</Text>
+        <Text className="text-text-primary text-2xl font-bold">Progress Photos</Text>
+        <Text className="text-muted font-semibold">{"See how far you've come"}</Text>
       </View>
 
-      {photos.length === 0 ? <View className="gap-1 rounded-2xl bg-[#303049] p-4">
-        <Text className="text-white font-bold">No progress photos yet.</Text>
-        <Text className="text-gray-300">Take your first one to start tracking your progress.</Text>
+      {photos.length === 0 ? <View className="gap-1 rounded-2xl bg-surface-background p-4">
+        <Text className="text-text-primary font-bold">No progress photos yet.</Text>
+        <Text className="text-text-secondary">Take your first one to start tracking your progress.</Text>
       </View> : <>
-        <View className="overflow-hidden rounded-2xl bg-[#303049]" onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+        <View className="overflow-hidden rounded-2xl bg-surface-background" onLayout={e => setWidth(e.nativeEvent.layout.width)}>
           {width > 0 && <FlatList ref={listRef} data={photos} keyExtractor={photo => photo.id}
             horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
             onScroll={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
@@ -40,26 +40,26 @@ export default function ProgressPhotoCarousel() {
               style={{ width, aspectRatio: 3 / 4 }} />} />}
         </View>
         {current && <View className="flex-row items-center justify-between">
-          <Text className="text-white font-bold">
+          <Text className="text-text-primary font-bold">
             {parseDate(current.date)?.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · {current.time}
           </Text>
-          <Text className="text-gray-500">{shown + 1} / {photos.length}</Text>
+          <Text className="text-muted">{shown + 1} / {photos.length}</Text>
         </View>}
         <View className="flex-row justify-center gap-1.5">
           {photos.map((photo, dotIndex) => <View key={photo.id}
-            className={`h-1.5 rounded-full ${dotIndex === shown ? 'w-4 bg-[#5438be]' : 'w-1.5 bg-[#303049]'}`} />)}
+            className={`h-1.5 rounded-full ${dotIndex === shown ? 'w-4 bg-primary' : 'w-1.5 bg-surface-background'}`} />)}
         </View>
       </>}
 
-      {!!error && <Text accessibilityRole="alert" className="text-red-400">{error}</Text>}
+      {!!error && <Text accessibilityRole="alert" className="text-red-500">{error}</Text>}
       <View className={"flex-1"}/>
       <View className="flex-row gap-3">
         <Pressable accessibilityRole="button" disabled={!current} onPress={() => current && removePhoto(current.id)}
-          className={`flex-1 rounded-2xl p-4 bg-[#303049] active:opacity-50 ${current ? '' : 'opacity-50'}`}>
-          <Text className="text-white font-bold text-center">Delete photo</Text>
+          className={`flex-1 rounded-2xl p-4 bg-surface-background active:opacity-50 ${current ? '' : 'opacity-50'}`}>
+          <Text className="text-text-primary font-bold text-center">Delete photo</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={takePhoto}
-          className="flex-1 rounded-2xl p-4 bg-[#5438be] active:opacity-50">
+          className="flex-1 rounded-2xl p-4 bg-primary active:opacity-50">
           <Text className="text-white font-bold text-center">Take photo</Text>
         </Pressable>
       </View>
