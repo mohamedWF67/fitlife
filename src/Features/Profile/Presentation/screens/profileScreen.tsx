@@ -62,6 +62,11 @@ export default function ProfileScreen() {
             },
         });
         setSaved(ok);
+        if (Platform.OS === "ios" || Platform.OS === "android") {
+            Alert.alert("Profile Saved", "Data has been updated");
+        }else {
+            window.alert("Profile saved");
+        }
     };
 
     const memberSince = profile?.createdAt
@@ -166,9 +171,6 @@ export default function ProfileScreen() {
                             <Text className="text-muted text-xl font-semibold w-12">{field.unit}</Text>
                         </View>
                     ))}
-
-                    {error && <Text className="text-red-500 mt-2">{error}</Text>}
-                    {saved && !error && <Text className="text-green-500 mt-2">Saved</Text>}
                 </Card>
             </ScrollView>
             </KeyboardAvoidingView>
